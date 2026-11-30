@@ -15,25 +15,14 @@ const ThemeToggle: React.FC = () => {
     });
 
     useEffect(() => {
-        const root = document.documentElement;
-
-        if (theme === 'dark') {
-            localStorage.setItem('theme', 'dark');
-            root.classList.add('dark');
-        } else {
-            localStorage.setItem('theme', 'light');
-            root.classList.remove('dark');
-        }
+        document.documentElement.classList.toggle('dark', theme === 'dark');
     }, [theme]);
 
-    // Listen for system preference changes only if no manual override
+    // Follow the system preference until the user chooses a theme
     useEffect(() => {
-        const stored = localStorage.getItem('theme');
-        if (stored) return; // User has made a choice, don't override
-
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
         const handleChange = (e: MediaQueryListEvent) => {
-            setTheme(e.matches ? 'dark' : 'light');
+            if (!localStorage.getItem('theme')) setTheme(e.matches ? 'dark' : 'light');
         };
 
         mediaQuery.addEventListener('change', handleChange);
@@ -41,7 +30,9 @@ const ThemeToggle: React.FC = () => {
     }, []);
 
     const toggleTheme = () => {
-        setTheme(theme === 'light' ? 'dark' : 'light');
+        const next: Theme = theme === 'light' ? 'dark' : 'light';
+        localStorage.setItem('theme', next);
+        setTheme(next);
     };
 
     return (

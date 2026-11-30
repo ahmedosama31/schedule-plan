@@ -1,3 +1,6 @@
+import { ACTIVE_SEMESTER_ID } from "../../constants";
+import { jsonResponse } from "../../server/http";
+import { validateCatalog } from "../../server/validation";
 import { requireAdmin } from './admin/auth';
 
 interface Env {
@@ -15,17 +18,11 @@ interface CatalogUpdateBody {
     activate?: boolean;
 }
 
-const jsonResponse = (payload: unknown, status = 200, headers: Record<string, string> = {}) =>
-    new Response(JSON.stringify(payload), {
-        status,
-        headers: { "Content-Type": "application/json", ...headers },
-    });
-
 const getActiveSemesterId = async (env: Env) => {
     const setting = await env.DB.prepare(
         "SELECT active_semester_id FROM semester_settings WHERE id = 1"
     ).first<{ active_semester_id: string }>();
-    return setting?.active_semester_id || "fall-2026-27";
+    return setting?.active_semester_id || ACTIVE_SEMESTER_ID;
 };
 
 // Returns the latest revision for a requested semester, or for the active semester.
@@ -67,14 +64,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
             return jsonResponse({ error: "A valid semester_id and semester_label are required" }, 400);
         }
 
-        const courses = typeof body.parsed_json === "string"
-            ? JSON.parse(body.parsed_json)
-            : body.parsed_json;
-        if (!Array.isArray(courses) || courses.length === 0 || courses.some(course =>
-            !course || typeof course !== "object" || !("code" in course) || !("sections" in course)
-        )) {
-            return jsonResponse({ error: "parsed_json must be a non-empty course array" }, 400);
+        let courses: unknown = body.parsed_json;
+        if (typeof courses === "string") {
+            try {
+                courses = JSON.parse(courses);
+            } catch {
+                return jsonResponse({ error: "parsed_json is not valid JSON" }, 400);
+            }
         }
+        const invalid = validateCatalog(courses);
+        if (invalid) return jsonResponse({ error: invalid }, 400);
 
         const latest = await env.DB.prepare(
             "SELECT COALESCE(MAX(revision), 0) AS revision FROM course_data WHERE semester_id = ?"

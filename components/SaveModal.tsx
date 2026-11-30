@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Save, FolderOpen, Plus, Clock, Trash2, Lock } from 'lucide-react';
-import { fetchUserSchedules, UserScheduleInfo, deleteSchedule } from '../lib/api';
+import { fetchUserSchedules, UserScheduleInfo, deleteSchedule, saveQueue } from '../lib/api';
 
 interface SaveModalProps {
     isOpen: boolean;
@@ -8,10 +8,11 @@ interface SaveModalProps {
     currentScheduleName: string | null;
     onSave: (name: string, saveLocks: boolean) => void;
     onLoad: (name: string) => void;
+    onDeleted: (name: string) => void;
     onClose: () => void;
 }
 
-const SaveModal: React.FC<SaveModalProps> = ({ isOpen, studentId, currentScheduleName, onSave, onLoad, onClose }) => {
+const SaveModal: React.FC<SaveModalProps> = ({ isOpen, studentId, currentScheduleName, onSave, onLoad, onDeleted, onClose }) => {
     const [scheduleName, setScheduleName] = useState('');
     const [savedSchedules, setSavedSchedules] = useState<UserScheduleInfo[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -37,6 +38,8 @@ const SaveModal: React.FC<SaveModalProps> = ({ isOpen, studentId, currentSchedul
             alert('Please enter a schedule name');
             return;
         }
+        if (name !== currentScheduleName && savedSchedules.some(schedule => schedule.name === name) &&
+            !confirm(`Replace the existing schedule "${name}"?`)) return;
         onSave(name, saveLocks);
         setScheduleName('');
         onClose();
@@ -49,8 +52,11 @@ const SaveModal: React.FC<SaveModalProps> = ({ isOpen, studentId, currentSchedul
 
     const handleDelete = async (name: string) => {
         if (!confirm(`Delete schedule "${name}"?`)) return;
+        // A pending autosave would otherwise recreate the schedule right after deleting it.
+        await saveQueue.discard(studentId, name);
         const success = await deleteSchedule(studentId, name);
         if (success) {
+            onDeleted(name);
             loadSavedSchedules();
         } else {
             alert('Failed to delete schedule');
@@ -121,6 +127,7 @@ const SaveModal: React.FC<SaveModalProps> = ({ isOpen, studentId, currentSchedul
                                     value={scheduleName}
                                     onChange={(e) => setScheduleName(e.target.value)}
                                     placeholder="e.g., Plan A, Backup, Morning Classes..."
+                                    maxLength={100}
                                     className="w-full px-4 py-3 bg-[--bg-tertiary] border border-[--border-primary] rounded-xl focus:ring-2 focus:ring-[--text-primary]/20 focus:border-[--text-secondary] outline-none text-[--text-primary] placeholder-[--text-muted]"
                                     autoFocus
                                     onKeyDown={(e) => e.key === 'Enter' && handleSave()}

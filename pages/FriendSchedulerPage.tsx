@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { DndContext } from '@dnd-kit/core';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Calendar, Loader, Plus, Save, Search, Users, Zap } from 'lucide-react';
 import CourseCard from '../components/CourseCard';
@@ -10,12 +9,13 @@ import ScheduleGrid from '../components/ScheduleGrid';
 import ThemeToggle from '../components/ThemeToggle';
 import { DEFAULT_PREFERENCES, SchedulePreferences } from '../preferences';
 import { Course, CourseSelection, SectionType } from '../types';
+import { parseSchedule, preserveLocks, serializeSchedule } from '../lib/scheduleSerialization';
 import { DEFAULT_SCHEDULE_NAME, TERM_LABEL } from '../constants';
 import {
     fetchCourses,
     fetchUserSchedulesResult,
     loadSchedule,
-    resolveSectionId,
+    saveQueue,
     saveSchedule,
     saveMatchedSchedules,
     UserScheduleInfo,
@@ -48,53 +48,6 @@ const emptyDraft = (): StudentDraft => ({
     error: null,
 });
 
-const parseSchedule = (json: string, courses: Course[]): CourseSelection[] => {
-    try {
-        const parsed = JSON.parse(json) as Array<Record<string, unknown>>;
-        if (!Array.isArray(parsed)) return [];
-        return parsed.map((item): CourseSelection | null => {
-            const course = courses.find(candidate => candidate.code === item.courseCode);
-            if (!course) return null;
-            return {
-                course,
-                selectedLectureId: resolveSectionId(course, item.selectedLectureId as string | undefined),
-                selectedTutorialId: resolveSectionId(course, item.selectedTutorialId as string | undefined),
-                selectedLabId: resolveSectionId(course, item.selectedLabId as string | undefined),
-                selectedMthsGroup: item.selectedMthsGroup as string | undefined,
-                lockedLecture: Boolean(item.lockedLecture),
-                lockedTutorial: Boolean(item.lockedTutorial),
-                lockedLab: Boolean(item.lockedLab),
-                lockedMthsGroup: Boolean(item.lockedMthsGroup),
-            };
-        }).filter((selection): selection is CourseSelection => Boolean(selection));
-    } catch {
-        return [];
-    }
-};
-
-const serializeSchedule = (selections: CourseSelection[]) => JSON.stringify(selections.map(selection => ({
-    courseCode: selection.course.code,
-    selectedLectureId: selection.selectedLectureId,
-    selectedTutorialId: selection.selectedTutorialId,
-    selectedLabId: selection.selectedLabId,
-    selectedMthsGroup: selection.selectedMthsGroup,
-    lockedLecture: selection.lockedLecture,
-    lockedTutorial: selection.lockedTutorial,
-    lockedLab: selection.lockedLab,
-    lockedMthsGroup: selection.lockedMthsGroup,
-})));
-
-const preserveLocks = (next: CourseSelection[], current: CourseSelection[]) => next.map(selection => {
-    const previous = current.find(item => item.course.code === selection.course.code);
-    return previous ? {
-        ...selection,
-        lockedLecture: previous.lockedLecture,
-        lockedTutorial: previous.lockedTutorial,
-        lockedLab: previous.lockedLab,
-        lockedMthsGroup: previous.lockedMthsGroup,
-    } : selection;
-});
-
 const unusedMatchedName = (otherId: string, schedules: UserScheduleInfo[]) => {
     const base = `${DEFAULT_SCHEDULE_NAME}-match-${otherId}`;
     const existing = new Set(schedules.map(schedule => schedule.name));
@@ -124,7 +77,10 @@ const FriendSchedulerPage: React.FC = () => {
     const isDirty = dirtyStudents.some(Boolean);
 
     useEffect(() => {
-        fetchCourses().then(setCourses).finally(() => setIsLoadingCourses(false));
+        // Finish any autosave from the planner before schedules are read back.
+        Promise.all([fetchCourses(), saveQueue.flush()])
+            .then(([courseData]) => setCourses(courseData))
+            .finally(() => setIsLoadingCourses(false));
     }, []);
 
     useEffect(() => {
@@ -153,18 +109,12 @@ const FriendSchedulerPage: React.FC = () => {
     const loadStudent = async (id: string): Promise<StudentDraft> => {
         const listResult = await fetchUserSchedulesResult(id);
         if (!listResult.success) throw new Error(`Could not retrieve schedules for ${id}. Check your connection and try again.`);
-        if (listResult.schedules.length === 0) {
-            const defaultStatus = await loadSchedule(id, undefined, DEFAULT_SCHEDULE_NAME);
-            if (!defaultStatus) throw new Error(`Could not check whether ${id} has a saved schedule.`);
-            if (!defaultStatus.exists) return { ...emptyDraft(), id, loaded: true, isNew: true };
-        }
-
         const preferred = listResult.schedules.find(schedule => schedule.name === DEFAULT_SCHEDULE_NAME) || listResult.schedules[0];
         if (!preferred) return { ...emptyDraft(), id, loaded: true, isNew: true };
-        const status = await loadSchedule(id, undefined, preferred.name);
+        const status = await loadSchedule(id, preferred.name);
         if (!status) throw new Error(`Could not load ${preferred.name} for ${id}.`);
         if (!status.exists) throw new Error(`The selected schedule for ${id} no longer exists.`);
-        if (status.protected || !status.schedule_json) throw new Error(`The selected schedule for ${id} is protected.`);
+        if (!status.schedule_json) throw new Error(`The selected schedule for ${id} is empty.`);
         return {
             ...emptyDraft(),
             id,
@@ -206,19 +156,19 @@ const FriendSchedulerPage: React.FC = () => {
     const handleScheduleChange = async (index: number, name: string) => {
         if (dirtyStudents[index] && !confirm(`Discard unsaved changes for Student ${index + 1} and load this schedule?`)) return;
         updateDraft(index, draft => ({ ...draft, error: null }), false);
-        const status = await loadSchedule(drafts[index].id, undefined, name);
+        const status = await loadSchedule(drafts[index].id, name);
         if (!status) {
             updateDraft(index, draft => ({ ...draft, error: 'Network error loading that schedule.' }), false);
             return;
         }
-        if (!status.exists || status.protected || !status.schedule_json) {
-            updateDraft(index, draft => ({ ...draft, error: 'That schedule is unavailable or protected.' }), false);
+        if (!status.exists || !status.schedule_json) {
+            updateDraft(index, draft => ({ ...draft, error: 'That schedule is unavailable.' }), false);
             return;
         }
         updateDraft(index, draft => ({
             ...draft,
             sourceScheduleName: name,
-            selections: parseSchedule(status.schedule_json, courses),
+            selections: parseSchedule(status.schedule_json!, courses),
         }), false);
         setTargetNames(previous => {
             const next: [string, string] = [...previous];
@@ -322,7 +272,6 @@ const FriendSchedulerPage: React.FC = () => {
             const response = await saveSchedule(
                 drafts[index].id,
                 serializeSchedule(drafts[index].selections),
-                undefined,
                 names[index],
                 'manual_save',
             );
@@ -370,7 +319,6 @@ const FriendSchedulerPage: React.FC = () => {
     };
 
     return (
-        <DndContext>
             <div className="min-h-screen bg-[--bg-secondary] text-[--text-primary]">
                 <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[--border-primary] bg-[--bg-primary] px-4 md:px-6">
                     <div className="flex items-center gap-2">
@@ -380,7 +328,7 @@ const FriendSchedulerPage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-1">
                         <ThemeToggle />
-                        <button disabled={!canSave} onClick={() => setIsSaveOpen(true)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[--bg-tertiary] disabled:opacity-40"><Save size={17} /><span className="hidden sm:inline">Save</span></button>
+                        <button disabled={!canSave} onClick={() => { setSaveError(null); setIsSaveOpen(true); }} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[--bg-tertiary] disabled:opacity-40"><Save size={17} /><span className="hidden sm:inline">Save</span></button>
                     </div>
                 </header>
 
@@ -470,7 +418,7 @@ const FriendSchedulerPage: React.FC = () => {
                                                     </div>
                                                 )}
                                             </div>
-                                            <PreferencesPanel preferences={draft.preferences} onChange={preferences => updateDraft(index, current => ({ ...current, preferences }))} isExpanded={draft.preferencesExpanded} onToggleExpand={() => updateDraft(index, current => ({ ...current, preferencesExpanded: !current.preferencesExpanded }), false)} />
+                                            <PreferencesPanel preferences={draft.preferences} onChange={preferences => updateDraft(index, current => ({ ...current, preferences }), false)} isExpanded={draft.preferencesExpanded} onToggleExpand={() => updateDraft(index, current => ({ ...current, preferencesExpanded: !current.preferencesExpanded }), false)} />
                                             <div className="max-h-[520px] space-y-3 overflow-y-auto pr-1">
                                                 {draft.selections.length === 0 ? <div className="py-10 text-center text-sm text-[--text-muted]"><Plus className="mx-auto mb-2 opacity-40" />Select courses for this student</div> : draft.selections.map(selection => {
                                                     const isCommon = commonCourseCodes.has(selection.course.code);
@@ -517,7 +465,6 @@ const FriendSchedulerPage: React.FC = () => {
                 <FriendResultsModal result={result} onApply={handleApply} onClose={() => setResult(null)} />
                 <FriendSaveModal isOpen={isSaveOpen} studentIds={[drafts[0].id, drafts[1].id]} initialNames={targetNames} sourceNames={[drafts[0].sourceScheduleName, drafts[1].sourceScheduleName]} existingNames={[drafts[0].savedSchedules.map(schedule => schedule.name), drafts[1].savedSchedules.map(schedule => schedule.name)]} canSaveStudents={canSaveStudents} canSaveBoth={canSaveBoth} isSaving={isSaving} error={saveError} onSave={handleSave} onClose={() => setIsSaveOpen(false)} />
             </div>
-        </DndContext>
     );
 };
 

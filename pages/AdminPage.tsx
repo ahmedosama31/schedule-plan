@@ -3,10 +3,11 @@ import { BarChart, Upload, Lock, RefreshCw, ArrowLeft, Users, FileText, Database
 import { fetchStats, fetchAllSchedules, updateCourseData, StatsResponse, AdminSchedule, fetchCourses, fetchActivityLogs, AdminActivityLog, fetchSemesterHistory, SemesterHistoryResponse, verifyAdminPassword } from '../lib/api';
 import { useNavigate } from 'react-router-dom';
 import { parseRawCourseData } from '../lib/parser';
+import { parseSchedule } from '../lib/scheduleSerialization';
+import { toCsv } from '../lib/csv';
 import ScheduleViewerModal from '../components/ScheduleViewerModal';
 import { CourseSelection, Course } from '../types';
-import { COURSES } from '../data';
-import { ACTIVE_SEMESTER_ID, TERM_LABEL } from '../constants';
+import { ACTIVE_SEMESTER_ID, DEFAULT_SCHEDULE_NAME, TERM_LABEL } from '../constants';
 
 type Tab = 'overview' | 'schedules' | 'activity' | 'data' | 'compare';
 
@@ -19,7 +20,8 @@ const AdminPage: React.FC = () => {
     const [activityLogs, setActivityLogs] = useState<AdminActivityLog[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [activeTab, setActiveTab] = useState<Tab>('overview');
-    const [allCourses, setAllCourses] = useState<Course[]>(COURSES);
+    const [allCourses, setAllCourses] = useState<Course[]>([]);
+    const [loadError, setLoadError] = useState<string | null>(null);
 
     // Data Management Props
     const [rawText, setRawText] = useState('');
@@ -49,7 +51,8 @@ const AdminPage: React.FC = () => {
     const [comparisonResult, setComparisonResult] = useState<any>(null);
 
     // Student names cache
-    const [studentNames, setStudentNames] = useState<Record<string, string>>({});
+    // A null entry means the lookup finished without finding a name.
+    const [studentNames, setStudentNames] = useState<Record<string, string | null>>({});
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -70,25 +73,27 @@ const AdminPage: React.FC = () => {
         setIsLoading(false);
     };
 
-    const loadSchedules = async () => {
+    const loadAdminData = async <T,>(request: () => Promise<T>, apply: (data: T) => void) => {
         setIsLoading(true);
-        const data = await fetchAllSchedules(password);
-        setSchedules(data);
+        setLoadError(null);
+        try {
+            apply(await request());
+        } catch (e) {
+            console.error(e);
+            setLoadError(e instanceof Error ? e.message : String(e));
+        }
         setIsLoading(false);
     };
 
-    const loadActivity = async () => {
-        setIsLoading(true);
-        const data = await fetchActivityLogs(password, {
-            student_id: activityStudentFilter || undefined,
-            schedule_name: activityScheduleFilter || undefined,
-            action: activityActionFilter as AdminActivityLog['action'] || undefined,
-            status: activityStatusFilter as AdminActivityLog['status'] || undefined,
-            limit: 300
-        });
-        setActivityLogs(data);
-        setIsLoading(false);
-    };
+    const loadSchedules = () => loadAdminData(() => fetchAllSchedules(password), setSchedules);
+
+    const loadActivity = () => loadAdminData(() => fetchActivityLogs(password, {
+        student_id: activityStudentFilter || undefined,
+        schedule_name: activityScheduleFilter || undefined,
+        action: activityActionFilter as AdminActivityLog['action'] || undefined,
+        status: activityStatusFilter as AdminActivityLog['status'] || undefined,
+        limit: 300
+    }), setActivityLogs);
 
     const loadCourses = async () => {
         try {
@@ -160,13 +165,8 @@ const AdminPage: React.FC = () => {
 
     const exportCsv = (filename: string, rows: Record<string, unknown>[]) => {
         if (rows.length === 0) return;
-        const headers = Object.keys(rows[0]);
-        const escapeCell = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
-        const csv = [
-            headers.join(','),
-            ...rows.map(row => headers.map(header => escapeCell(row[header])).join(','))
-        ].join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        // The byte order mark makes Excel read Arabic names correctly.
+        const blob = new Blob(['\uFEFF', toCsv(rows)], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -177,36 +177,30 @@ const AdminPage: React.FC = () => {
 
     // Load student names when schedules are loaded
     useEffect(() => {
-        if (schedules.length === 0) return;
+        const queue = Array.from(new Set(schedules.map(schedule => schedule.student_id)))
+            .filter(id => studentNames[id] === undefined);
+        if (queue.length === 0) return;
+        let cancelled = false;
 
-        // Load names for students we don't have cached yet
-        const loadNames = async () => {
-            const newNames: Record<string, string> = { ...studentNames };
-            let hasNew = false;
-
-            for (const schedule of schedules) {
-                if (!newNames[schedule.student_id]) {
-                    const name = await fetchStudentName(schedule.student_id);
-                    if (name) {
-                        newNames[schedule.student_id] = name;
-                        hasNew = true;
-                    }
-                }
-            }
-
-            if (hasNew) {
-                setStudentNames(newNames);
+        const worker = async () => {
+            while (!cancelled && queue.length > 0) {
+                const id = queue.shift()!;
+                const name = await fetchStudentName(id);
+                if (!cancelled) setStudentNames(previous => ({ ...previous, [id]: name }));
             }
         };
+        // A few lookups at a time keeps the list filling quickly without flooding the service.
+        for (let i = 0; i < 6; i++) void worker();
 
-        loadNames();
+        return () => {
+            cancelled = true;
+        };
     }, [schedules]);
 
     const handleUpdateCourses = async () => {
         if (!rawText) return;
 
         let parsedJson = '';
-        let rawContent = rawText;
 
         // Auto-detect format
         if (rawText.trim().startsWith('[') || rawText.trim().startsWith('{')) {
@@ -234,10 +228,10 @@ const AdminPage: React.FC = () => {
         }
 
         setIsLoading(true);
-        const success = await updateCourseData({
+        const result = await updateCourseData({
             semesterId,
             semesterLabel,
-            rawText: rawContent,
+            rawText,
             parsedJson,
             changeNote,
             activate: activateSemester,
@@ -245,14 +239,14 @@ const AdminPage: React.FC = () => {
         }, password);
         setIsLoading(false);
 
-        if (success) {
+        if (result.success) {
             alert("Courses updated successfully!");
             setRawText('');
             setChangeNote('');
             await loadSemesterHistory();
             await loadCourses();
         } else {
-            alert("Failed to update courses.");
+            alert(`Failed to update courses: ${result.message}`);
         }
     };
 
@@ -279,27 +273,7 @@ const AdminPage: React.FC = () => {
                 // Skip invalid schedules
             }
         }
-        return studentIds;
-    };
-
-    // Parse schedule JSON into CourseSelection[]
-    const parseScheduleForViewer = (scheduleJson: string): CourseSelection[] | null => {
-        try {
-            const parsed = JSON.parse(scheduleJson);
-            return parsed.map((item: any) => {
-                const course = allCourses.find(c => c.code === item.courseCode);
-                if (!course) return null;
-                return {
-                    course,
-                    selectedLectureId: item.selectedLectureId,
-                    selectedTutorialId: item.selectedTutorialId,
-                    selectedLabId: item.selectedLabId,
-                    selectedMthsGroup: item.selectedMthsGroup
-                };
-            }).filter(Boolean);
-        } catch (e) {
-            return null;
-        }
+        return Array.from(new Set(studentIds));
     };
 
     const latestSchedules = onlyLatestPerStudent
@@ -359,69 +333,48 @@ const AdminPage: React.FC = () => {
             return;
         }
 
-        try {
-            const parsed1 = JSON.parse(schedule1.schedule_json);
-            const parsed2 = JSON.parse(schedule2.schedule_json);
+        // Parsing resolves legacy section ids, so old and new saves of a section still match.
+        const picks1 = parseSchedule(schedule1.schedule_json, allCourses);
+        const picks2 = parseSchedule(schedule2.schedule_json, allCourses);
+        const commonSections: Array<{ course: string; type: string; group: string; times: string }> = [];
 
-            // Find common sections
-            const commonSections: any[] = [];
+        for (const first of picks1) {
+            const second = picks2.find(item => item.course.code === first.course.code);
+            if (!second) continue;
+            const { code, sections } = first.course;
 
-            for (const item1 of parsed1) {
-                for (const item2 of parsed2) {
-                    if (item1.courseCode === item2.courseCode) {
-                        // Check lecture
-                        if (item1.selectedLectureId && item1.selectedLectureId === item2.selectedLectureId) {
-                            const course = allCourses.find(c => c.code === item1.courseCode);
-                            const section = course?.sections.find(s => s.id === item1.selectedLectureId);
-                            if (section) {
-                                commonSections.push({
-                                    course: item1.courseCode,
-                                    type: 'Lecture',
-                                    group: section.group,
-                                    times: section.sessions.map(s => `${s.day.substring(0, 3)} ${s.startString}-${s.endString}`).join(', ')
-                                });
-                            }
-                        }
-                        // Check tutorial
-                        if (item1.selectedTutorialId && item1.selectedTutorialId === item2.selectedTutorialId) {
-                            const course = allCourses.find(c => c.code === item1.courseCode);
-                            const section = course?.sections.find(s => s.id === item1.selectedTutorialId);
-                            if (section) {
-                                commonSections.push({
-                                    course: item1.courseCode,
-                                    type: 'Tutorial',
-                                    group: section.group,
-                                    times: section.sessions.map(s => `${s.day.substring(0, 3)} ${s.startString}-${s.endString}`).join(', ')
-                                });
-                            }
-                        }
-                        // Check MTHS groups
-                        if (item1.selectedMthsGroup && item1.selectedMthsGroup === item2.selectedMthsGroup) {
-                            const course = allCourses.find(c => c.code === item1.courseCode);
-                            if (course) {
-                                const groupSections = course.sections.filter(s => s.group === item1.selectedMthsGroup);
-                                commonSections.push({
-                                    course: item1.courseCode,
-                                    type: `MTHS Group ${item1.selectedMthsGroup}`,
-                                    group: item1.selectedMthsGroup,
-                                    times: groupSections.map(s =>
-                                        `${s.type}: ${s.sessions[0]?.day.substring(0, 3)} ${s.sessions[0]?.startString}`
-                                    ).join(', ')
-                                });
-                            }
-                        }
-                    }
-                }
+            for (const [type, id] of [
+                ['Lecture', first.selectedLectureId === second.selectedLectureId ? first.selectedLectureId : undefined],
+                ['Tutorial', first.selectedTutorialId === second.selectedTutorialId ? first.selectedTutorialId : undefined],
+            ] as const) {
+                const section = sections.find(s => s.id === id);
+                if (!section) continue;
+                commonSections.push({
+                    course: code,
+                    type,
+                    group: section.group,
+                    times: section.sessions.map(s => `${s.day.substring(0, 3)} ${s.startString}-${s.endString}`).join(', ')
+                });
             }
 
-            setComparisonResult({
-                id1: `${compareId1} / ${schedule1.schedule_name || 'Untitled'}`,
-                id2: `${compareId2} / ${schedule2.schedule_name || 'Untitled'}`,
-                commonSections
-            });
-        } catch (e) {
-            alert('Error parsing schedules');
+            const group = first.selectedMthsGroup;
+            if (group && group === second.selectedMthsGroup) {
+                commonSections.push({
+                    course: code,
+                    type: `MTHS Group ${group}`,
+                    group,
+                    times: sections.filter(s => s.group === group).map(s =>
+                        `${s.type}: ${s.sessions[0]?.day.substring(0, 3)} ${s.sessions[0]?.startString}`
+                    ).join(', ')
+                });
+            }
         }
+
+        setComparisonResult({
+            id1: `${compareId1} / ${schedule1.schedule_name || 'Untitled'}`,
+            id2: `${compareId2} / ${schedule2.schedule_name || 'Untitled'}`,
+            commonSections
+        });
     };
 
     return (
@@ -493,6 +446,12 @@ const AdminPage: React.FC = () => {
                                 <Users size={20} /> Compare
                             </button>
                         </div>
+
+                        {loadError && (
+                            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+                                Could not load data: {loadError}
+                            </div>
+                        )}
 
                         {/* Content Area */}
                         <div className="bg-white dark:bg-slate-800 rounded-xl shadow-xl p-6 min-h-[60vh]">
@@ -596,7 +555,7 @@ const AdminPage: React.FC = () => {
                                                         </button>
                                                     )}
                                                 </div>
-                                                <div className={`${showAllSections ? 'max-h-96' : 'max-h-96'} overflow-y-auto`}>
+                                                <div className="max-h-96 overflow-y-auto">
                                                     <table className="w-full text-sm">
                                                         <thead className="bg-slate-200 dark:bg-slate-800 text-slate-500 uppercase text-xs sticky top-0">
                                                             <tr>
@@ -661,7 +620,7 @@ const AdminPage: React.FC = () => {
                                                 Latest per student
                                             </label>
                                             <button
-                                                onClick={() => exportCsv('fall26-27-schedules.csv', filteredSchedules.map(schedule => ({
+                                                onClick={() => exportCsv(`${DEFAULT_SCHEDULE_NAME}-schedules.csv`, filteredSchedules.map(schedule => ({
                                                     student_id: schedule.student_id,
                                                     schedule_name: schedule.schedule_name || '',
                                                     course_count: getScheduleCourseCount(schedule.schedule_json),
@@ -708,7 +667,11 @@ const AdminPage: React.FC = () => {
                                                     <tr key={`${schedule.student_id}-${schedule.schedule_name || 'untitled'}`} className="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                                                         <td className="px-6 py-4 font-mono font-medium">{schedule.student_id}</td>
                                                         <td className="px-6 py-4">
-                                                            {studentNames[schedule.student_id] || <span className="text-slate-400 italic text-sm">Loading...</span>}
+                                                            {studentNames[schedule.student_id] || (
+                                                                <span className="text-slate-400 italic text-sm">
+                                                                    {studentNames[schedule.student_id] === null ? 'Not found' : 'Loading...'}
+                                                                </span>
+                                                            )}
                                                         </td>
                                                         <td className="px-6 py-4">{schedule.schedule_name || <span className="text-slate-400 italic">Untitled</span>}</td>
                                                         <td className="px-6 py-4">
@@ -728,11 +691,11 @@ const AdminPage: React.FC = () => {
                                                         <td className="px-6 py-4 text-right">
                                                             <button
                                                                 onClick={() => {
-                                                                    const parsed = parseScheduleForViewer(schedule.schedule_json);
-                                                                    if (parsed) {
+                                                                    const parsed = parseSchedule(schedule.schedule_json, allCourses);
+                                                                    if (parsed.length > 0) {
                                                                         setSelectedScheduleData(parsed);
                                                                     } else {
-                                                                        alert('Invalid schedule data');
+                                                                        alert('This schedule has no courses from the current catalog.');
                                                                     }
                                                                 }}
                                                                 className="text-xs bg-blue-100 dark:bg-blue-900 hover:bg-blue-200 dark:hover:bg-blue-800 px-3 py-1.5 rounded text-blue-800 dark:text-blue-200 font-medium flex items-center gap-1 inline-flex"
@@ -763,7 +726,7 @@ const AdminPage: React.FC = () => {
                                         <h2 className="text-2xl font-bold">Schedule Activity</h2>
                                         <div className="flex items-center gap-3">
                                             <button
-                                                onClick={() => exportCsv('fall26-27-activity.csv', activityLogs.map(log => ({
+                                                onClick={() => exportCsv(`${DEFAULT_SCHEDULE_NAME}-activity.csv`, activityLogs.map(log => ({
                                                     id: log.id,
                                                     student_id: log.student_id,
                                                     schedule_name: log.schedule_name,

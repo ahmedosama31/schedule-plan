@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Link, Check } from 'lucide-react';
 import { CourseSelection } from '../types';
+import { encodeShare } from '../lib/share';
 
 interface Props {
     isOpen: boolean;
@@ -13,21 +14,8 @@ const ShareModal: React.FC<Props> = ({ isOpen, onClose, selections }) => {
 
     if (!isOpen) return null;
 
-    const generateShareLink = () => {
-        // Create a minimal JSON representation of the schedule
-        const scheduleData = selections.map(s => ({
-            c: s.course.code,
-            l: s.selectedLectureId,
-            t: s.selectedTutorialId,
-            b: s.selectedLabId,
-            m: s.selectedMthsGroup
-        }));
-
-        // Encode to base64 and create URL
-        const encoded = btoa(JSON.stringify(scheduleData));
-        const url = `${window.location.origin}${window.location.pathname}?share=${encoded}`;
-        return url;
-    };
+    const generateShareLink = () =>
+        `${window.location.origin}${window.location.pathname}?share=${encodeShare(selections)}`;
 
     const handleCopyLink = async () => {
         const link = generateShareLink();

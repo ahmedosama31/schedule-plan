@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScheduleOption, optionToSelections } from '../optimizer';
 import { CourseSelection, DayOfWeek } from '../types';
+import { formatDuration } from '../lib/scheduleDisplay';
 import { X, Calendar, Clock, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
 
 interface Props {
@@ -24,14 +25,9 @@ const OptimizerModal: React.FC<Props> = ({ isOpen, options, onClose, onApply }) 
         return days.map(d => d.substring(0, 3)).join(', ');
     };
 
-    // Format gap score as hours and minutes
     const formatGap = (gapScore: number) => {
-        if (gapScore === 0) return 'No gaps';
-        const hours = Math.floor(gapScore);
-        const mins = Math.round((gapScore - hours) * 60);
-        if (hours === 0) return `${mins}m gaps`;
-        if (mins === 0) return `${hours}h gaps`;
-        return `${hours}h ${mins}m gaps`;
+        const duration = formatDuration(gapScore);
+        return duration ? `${duration} gaps` : 'No gaps';
     };
 
     return (

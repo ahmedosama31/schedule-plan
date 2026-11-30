@@ -1,5 +1,5 @@
 import React from 'react';
-import { Course, CourseSelection, SectionType, Section } from '../types';
+import { CourseSelection, SectionType, Section } from '../types';
 import { getConflict } from '../utils';
 import { Trash2, AlertCircle } from 'lucide-react';
 

@@ -1,112 +1,101 @@
 import { Course, Section, SectionType, ClassSession, DayOfWeek } from '../types';
 
+// Mirrors the portal import in scripts/build_semester_catalog.py. Section ids and times must
+// stay identical to it, or schedules students already saved stop resolving after an import.
+
+const DAYS = new Set<string>(Object.values(DayOfWeek));
+const TYPE_SLUGS: Record<SectionType, string> = {
+    [SectionType.Lecture]: 'lec',
+    [SectionType.Tutorial]: 'tut',
+    [SectionType.Lab]: 'lab',
+};
+
+const clean = (value = '') => value.replace(/_/g, '').trim();
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** The portal omits AM/PM: 1:00 through 7:59 are afternoon times. */
+const parseClock = (value: string): { hour: number; minute: number } | null => {
+    const match = /^(\d{1,2}):(\d{2})$/.exec(clean(value));
+    if (!match) return null;
+    let hour = Number(match[1]);
+    const minute = Number(match[2]);
+    if (hour >= 1 && hour <= 7) hour += 12;
+    return hour <= 23 && minute <= 59 ? { hour, minute } : null;
+};
+
+const normalizeType = (value: string): SectionType => {
+    const lowered = clean(value).toLowerCase();
+    if (lowered.includes('lab')) return SectionType.Lab;
+    if (lowered.includes('tutorial') || lowered.includes('section')) return SectionType.Tutorial;
+    return SectionType.Lecture;
+};
+
+const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
+
 export const parseRawCourseData = (rawText: string): Course[] => {
-    const lines = rawText.split('\n');
-    const coursesMap = new Map<string, Course>();
-    const sectionsMap = new Map<string, Section>();
+    const courses = new Map<string, Course>();
+    const sections = new Map<string, Section>();
 
-    lines.forEach(line => {
-        const parts = line.split('\t').map(p => p.trim());
-        if (parts.length < 10) return; // Skip invalid lines
+    for (const line of rawText.split(/\r?\n/)) {
+        // 0: id, 1: code, 2: name, 3: group, 4: type, 5: day, 6: from, 7: to, ..., 12: location
+        const parts = line.split('\t').map(part => part.trim());
+        if (parts.length < 8) continue;
 
-        // Expected format:
-        // 0: id, 1: Code (__GENS209__), 2: Name, 3: Group (1), 4: Type (Lecture_), 
-        // 5: Day (Sunday), 6: From (9:00_), 7: To (10:50___), ..., 12: Location
-
-        const rawCode = parts[1].replace(/_/g, '');
-        const rawName = parts[2];
-        const rawGroup = parts[3];
-        const rawType = parts[4].replace(/_/g, '');
-        const rawDay = parts[5];
-        const rawFrom = parts[6].replace(/_/g, '');
-        const rawTo = parts[7].replace(/_/g, '');
-        // const rawLoc = parts[12]; // e.g. [20103]20103-60-الجيزة الرئيسي
-
-        if (!rawCode || !rawDay || !rawFrom || !rawTo) return;
-
-        // Normalize Type
-        let type: SectionType = SectionType.Lecture;
-        if (rawType.toLowerCase().includes('tutorial') || rawType.toLowerCase().includes('section')) type = SectionType.Tutorial;
-        if (rawType.toLowerCase().includes('lab')) type = SectionType.Lab;
-
-        // Normalize Day
-        // Assuming simple string match "Sunday", "Monday" etc. 
-        // Our system might expect "Sunday" etc. matching data.ts
-
-        // Normalize Time (12h to 24h conversion based on Uni hours 8am-7pm)
-        // Rule: 1-7 -> PM (+12), 12 -> PM (Noon), 8-11 -> AM
-        const to24Hour = (hour: number): number => {
-            if (hour >= 1 && hour <= 7) return hour + 12;
-            return hour; // 8, 9, 10, 11, 12 remain as is
-        };
-
-        let startH = parseInt(rawFrom.split(':')[0]);
-        let endH = parseInt(rawTo.split(':')[0]);
-
-        const startHour = to24Hour(startH);
-        let endHour = to24Hour(endH);
-
-        if (rawTo.includes(':50') || rawTo.includes(':30')) endHour += 1;
-
-        // Ensure endHour is essentially the ceiling for block reservation
-        // But wait, if 12:00 -> 1:50. Start=12, End=1 (becomes 13) + 1 = 14. Correct (12-14 block).
-        // If 1:00 -> 2:50. Start=1 (13). End=2 (14) + 1 = 15. Correct (13-15 block).
-
-
-        if (!coursesMap.has(rawCode)) {
-            coursesMap.set(rawCode, {
-                code: rawCode,
-                name: rawName,
-                sections: [],
-                isMTHS: rawCode.startsWith('MTHS')
-            });
+        const code = clean(parts[1]);
+        const day = clean(parts[5]);
+        const start = parseClock(parts[6]);
+        const end = parseClock(parts[7]);
+        if (!code || !DAYS.has(day) || !start || !end) continue;
+        if (end.hour * 60 + end.minute <= start.hour * 60 + start.minute) {
+            if (end.hour >= 12) continue;
+            end.hour += 12;
         }
 
-        const course = coursesMap.get(rawCode)!;
+        let course = courses.get(code);
+        if (!course) {
+            course = { code, name: parts[2], sections: [], isMTHS: code.startsWith('MTHS') };
+            courses.set(code, course);
+        }
 
-        const sectionId = `${rawCode}-${type}-${rawGroup}-${rawDay}-${rawFrom}-${rawTo}`;
-        const sectionKey = `${rawCode}|${type}|${rawGroup}`;
-        let section = sectionsMap.get(sectionKey);
+        const group = clean(parts[3]) || '1';
+        const type = normalizeType(parts[4]);
+        const sectionKey = `${code}|${type}|${group}`;
+        let section = sections.get(sectionKey);
         if (!section) {
-            section = {
-                id: sectionId,
-                legacyIds: [sectionId],
-                courseCode: rawCode,
-                type,
-                group: rawGroup,
-                sessions: []
-            };
-            sectionsMap.set(sectionKey, section);
+            section = { id: `${code}-${TYPE_SLUGS[type]}-${group}`, legacyIds: [], courseCode: code, type, group, sessions: [] };
+            sections.set(sectionKey, section);
             course.sections.push(section);
-        } else if (!section.legacyIds?.includes(sectionId)) {
-            section.legacyIds = [...(section.legacyIds || []), sectionId];
         }
 
-        // Create clean time strings
-        const cleanStart = rawFrom.includes(':') ? rawFrom : `${rawFrom}:00`;
-        const cleanEnd = rawTo.includes(':') ? rawTo : `${rawTo}:00`;
-
-        // Cast Day safely
-        const dayEnum = Object.values(DayOfWeek).find(d => d === rawDay) || DayOfWeek.Sunday; // Default fallback
-
-        const session = {
-            day: dayEnum as DayOfWeek,
-            startHour: startHour,
-            endHour: endHour,
-            startString: cleanStart,
-            endString: cleanEnd
+        const session: ClassSession = {
+            day: day as DayOfWeek,
+            startHour: start.hour + start.minute / 60,
+            endHour: end.hour + end.minute / 60,
+            startString: `${pad(start.hour)}:${pad(start.minute)}`,
+            endString: `${pad(end.hour)}:${pad(end.minute)}`,
+            ...(parts[12] ? { location: parts[12] } : {}),
         };
 
-        if (!section.sessions.some(s =>
-            s.day === session.day &&
-            s.startHour === session.startHour &&
-            s.endHour === session.endHour &&
-            s.startString === session.startString &&
-            s.endString === session.endString
+        const unpadded = (time: string) => time.replace(/^0+/, '');
+        const legacyId = `${code}-${type}-${group}-${day}-${unpadded(session.startString)}-${unpadded(session.endString)}`;
+        if (!section.legacyIds!.includes(legacyId)) section.legacyIds!.push(legacyId);
+
+        if (!section.sessions.some(existing =>
+            existing.day === session.day &&
+            existing.startString === session.startString &&
+            existing.endString === session.endString &&
+            existing.location === session.location
         )) {
             section.sessions.push(session);
         }
-    });
+    }
 
-    return Array.from(coursesMap.values());
+    const result = Array.from(courses.values()).sort((a, b) => compare(a.code, b.code));
+    for (const course of result) {
+        course.sections.sort((a, b) => compare(a.type, b.type) || compare(a.group, b.group) || compare(a.id, b.id));
+        for (const section of course.sections) {
+            section.sessions.sort((a, b) => compare(a.day, b.day) || a.startHour - b.startHour || a.endHour - b.endHour);
+        }
+    }
+    return result;
 };

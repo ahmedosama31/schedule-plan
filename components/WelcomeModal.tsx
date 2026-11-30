@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { User, ArrowRight } from 'lucide-react';
+import { User, ArrowRight, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 interface WelcomeModalProps {
     isOpen: boolean;
     onSubmit: (studentId: string) => void;
+    /** Provided when the planner is usable without signing in. */
+    onClose?: () => void;
 }
 
-const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onSubmit }) => {
+const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onSubmit, onClose }) => {
     const [studentId, setStudentId] = useState('');
 
     if (!isOpen) return null;
@@ -22,7 +24,12 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onSubmit }) => {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <div className="bg-[--bg-primary] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[--border-primary]">
-                <div className="bg-[--text-primary] p-8 text-[--bg-primary] text-center">
+                <div className="relative bg-[--text-primary] p-8 text-[--bg-primary] text-center">
+                    {onClose && (
+                        <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 rounded-lg p-1.5 hover:opacity-70">
+                            <X size={18} />
+                        </button>
+                    )}
                     <div className="mx-auto bg-[--bg-primary]/20 w-16 h-16 rounded-full flex items-center justify-center mb-4">
                         <User size={28} />
                     </div>

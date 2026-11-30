@@ -1,5 +1,8 @@
 import { Course, Section, ClassSession } from '../types';
-import { COURSES_BY_SEMESTER } from '../data';
+import { loadFallbackCatalog } from '../data';
+import { resolveSectionId } from './scheduleSerialization';
+import type { SaveJob, SaveResult } from './saveQueue';
+import { createSaveQueue } from './saveQueue';
 import { ACTIVE_SEMESTER_ID } from '../constants';
 
 const API_BASE = '/api';
@@ -43,47 +46,47 @@ const mergeMultiSessionSections = (courses: Course[]): Course[] => {
     });
 };
 
-export const resolveSectionId = (course: Course, sectionId?: string): string | undefined => {
-    if (!sectionId) return undefined;
-    const section = course.sections.find(s => s.id === sectionId || s.legacyIds?.includes(sectionId));
-    return section?.id || sectionId;
-};
+export { resolveSectionId };
 
 export const fetchCourses = async (semesterId = ACTIVE_SEMESTER_ID): Promise<Course[]> => {
     try {
         const response = await fetch(`${API_BASE}/courses?semester_id=${encodeURIComponent(semesterId)}`);
         if (!response.ok) throw new Error('Failed to fetch courses');
         const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error('Course catalog is empty');
         return mergeMultiSessionSections(data as Course[]);
     } catch (error) {
         console.warn('API fetch failed, falling back to static data:', error);
-        return mergeMultiSessionSections(COURSES_BY_SEMESTER[semesterId] || COURSES_BY_SEMESTER[ACTIVE_SEMESTER_ID]);
+        return mergeMultiSessionSections(await loadFallbackCatalog(semesterId));
     }
 };
 
 export const saveSchedule = async (
     studentId: string,
     scheduleJson: string,
-    pin?: string,
     scheduleName?: string,
     source: SaveScheduleSource = 'manual_save'
-): Promise<{ success: boolean, message?: string, schedule_name?: string, updated_at?: number }> => {
+): Promise<SaveResult> => {
     try {
         const response = await fetch(`${API_BASE}/schedules`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ student_id: studentId, schedule_json: scheduleJson, pin, schedule_name: scheduleName, source })
+            body: JSON.stringify({ student_id: studentId, schedule_json: scheduleJson, schedule_name: scheduleName, source })
         });
         if (!response.ok) {
             const err = await response.json().catch(() => ({ error: 'Unknown error' })) as { error?: string };
             return { success: false, message: err.error || response.statusText };
         }
-        return await response.json() as { success: boolean, schedule_name?: string, updated_at?: number };
+        return await response.json() as SaveResult;
     } catch (e) {
         console.error("Save failed", e);
         return { success: false, message: "Network error" };
     }
 }
+
+/** Shared by every page, so a pending save still completes after the user navigates away. */
+export const saveQueue = createSaveQueue((job: SaveJob) =>
+    saveSchedule(job.studentId, job.scheduleJson, job.scheduleName, job.source));
 
 export type ScheduleResponse =
     | { exists: false }
@@ -102,13 +105,10 @@ export interface UserSchedulesResult {
     schedules: UserScheduleInfo[];
 }
 
-export const loadSchedule = async (studentId: string, pin?: string, scheduleName?: string): Promise<ScheduleResponse | null> => {
+export const loadSchedule = async (studentId: string, scheduleName?: string): Promise<ScheduleResponse | null> => {
     try {
-        const headers: Record<string, string> = {};
-        if (pin) headers['X-Auth-Pin'] = pin;
-
         const nameParam = scheduleName ? `&schedule_name=${encodeURIComponent(scheduleName)}` : '';
-        const response = await fetch(`${API_BASE}/schedules?student_id=${encodeURIComponent(studentId)}${nameParam}`, { headers });
+        const response = await fetch(`${API_BASE}/schedules?student_id=${encodeURIComponent(studentId)}${nameParam}`);
         if (!response.ok) return null;
         const data = await response.json();
         return data as ScheduleResponse;
@@ -137,7 +137,7 @@ export const fetchUserSchedulesResult = async (studentId: string): Promise<UserS
 export const deleteSchedule = async (studentId: string, scheduleName?: string): Promise<boolean> => {
     try {
         const nameParam = scheduleName ? `&schedule_name=${encodeURIComponent(scheduleName)}` : '';
-        const response = await fetch(`${API_BASE}/schedules?student_id=${studentId}${nameParam}`, {
+        const response = await fetch(`${API_BASE}/schedules?student_id=${encodeURIComponent(studentId)}${nameParam}`, {
             method: 'DELETE'
         });
         return response.ok;
@@ -192,52 +192,33 @@ export const fetchStats = async (): Promise<StatsResponse | null> => {
     }
 }
 
-export const fetchAllSchedules = async (adminPassword: string): Promise<AdminSchedule[]> => {
-    try {
-        const response = await fetch(`${API_BASE}/admin/schedules`, {
-            headers: {
-                'Authorization': `Bearer ${adminPassword}`
-            }
-        });
-        if (!response.ok) {
-            if (response.status === 401) throw new Error("Unauthorized");
-            throw new Error("Failed to fetch schedules");
-        }
-        return await response.json() as AdminSchedule[];
-    } catch (e) {
-        console.error("Fetch all schedules failed", e);
-        return [];
+const adminGet = async <T>(path: string, adminPassword: string): Promise<T> => {
+    const response = await fetch(`${API_BASE}${path}`, {
+        headers: { 'Authorization': `Bearer ${adminPassword}` }
+    });
+    if (!response.ok) {
+        throw new Error(response.status === 401 ? 'Unauthorized' : `Request failed (${response.status})`);
     }
-}
+    return await response.json() as T;
+};
 
-export const fetchActivityLogs = async (
+export const fetchAllSchedules = (adminPassword: string) =>
+    adminGet<AdminSchedule[]>('/admin/schedules', adminPassword);
+
+export const fetchActivityLogs = (
     adminPassword: string,
     filters: Partial<Pick<AdminActivityLog, 'student_id' | 'schedule_name' | 'action' | 'status'>> & { limit?: number } = {}
-): Promise<AdminActivityLog[]> => {
-    try {
-        const params = new URLSearchParams();
-        if (filters.student_id) params.set('student_id', filters.student_id);
-        if (filters.schedule_name) params.set('schedule_name', filters.schedule_name);
-        if (filters.action) params.set('action', filters.action);
-        if (filters.status) params.set('status', filters.status);
-        if (filters.limit) params.set('limit', String(filters.limit));
+) => {
+    const params = new URLSearchParams();
+    if (filters.student_id) params.set('student_id', filters.student_id);
+    if (filters.schedule_name) params.set('schedule_name', filters.schedule_name);
+    if (filters.action) params.set('action', filters.action);
+    if (filters.status) params.set('status', filters.status);
+    if (filters.limit) params.set('limit', String(filters.limit));
 
-        const query = params.toString();
-        const response = await fetch(`${API_BASE}/admin/activity${query ? `?${query}` : ''}`, {
-            headers: {
-                'Authorization': `Bearer ${adminPassword}`
-            }
-        });
-        if (!response.ok) {
-            if (response.status === 401) throw new Error("Unauthorized");
-            throw new Error("Failed to fetch activity logs");
-        }
-        return await response.json() as AdminActivityLog[];
-    } catch (e) {
-        console.error("Fetch activity logs failed", e);
-        return [];
-    }
-}
+    const query = params.toString();
+    return adminGet<AdminActivityLog[]>(`/admin/activity${query ? `?${query}` : ''}`, adminPassword);
+};
 
 export interface CatalogRevision {
     id: number;
@@ -327,7 +308,10 @@ export interface CatalogUpdateInput {
     activate?: boolean;
 }
 
-export const updateCourseData = async (input: CatalogUpdateInput, adminPassword: string): Promise<boolean> => {
+export const updateCourseData = async (
+    input: CatalogUpdateInput,
+    adminPassword: string
+): Promise<{ success: boolean; message?: string }> => {
     try {
         const response = await fetch(`${API_BASE}/courses`, {
             method: 'POST',
@@ -345,9 +329,11 @@ export const updateCourseData = async (input: CatalogUpdateInput, adminPassword:
                 activate: input.activate ?? true
             })
         });
-        return response.ok;
+        if (response.ok) return { success: true };
+        const body = await response.json().catch(() => ({})) as { error?: string };
+        return { success: false, message: body.error || response.statusText };
     } catch (e) {
         console.error("Course update failed", e);
-        return false;
+        return { success: false, message: "Network error" };
     }
 }

@@ -1,80 +1,58 @@
+import { jsonResponse } from "../../server/http";
+
 interface Env {
     DB: D1Database;
 }
 
-export const onRequestGet: PagesFunction<Env> = async (context) => {
-    const { env } = context;
+// Popularity is computed from the most recently updated schedules only.
+const SAMPLE_LIMIT = 2000;
 
+const SECTION_FIELDS = [
+    ["selectedLectureId", "Lecture"],
+    ["selectedTutorialId", "Tutorial"],
+    ["selectedLabId", "Lab"],
+    ["selectedMthsGroup", "Group"],
+] as const;
+
+export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
     try {
-        // Fetch all schedules (limited to 2000 most recent for performance)
+        const total = await env.DB.prepare("SELECT COUNT(*) AS count FROM schedules").first<{ count: number }>();
         const { results } = await env.DB.prepare(
-            "SELECT schedule_json FROM schedules ORDER BY updated_at DESC LIMIT 2000"
-        ).all();
+            "SELECT student_id, schedule_json FROM schedules ORDER BY updated_at DESC LIMIT ?"
+        ).bind(SAMPLE_LIMIT).all<{ student_id: string; schedule_json: string }>();
 
-        if (!results || results.length === 0) {
-            return new Response(JSON.stringify({ totalSchedules: 0, courseStats: [], sectionStats: {} }), {
-                headers: { "Content-Type": "application/json" }
-            });
-        }
+        const courseCounts = new Map<string, number>();
+        // Keyed like "CS101 Lecture CS101-lec-1"; a student counts once however many copies they saved.
+        const sectionStudents = new Map<string, Set<string>>();
 
-        const courseCounts: Record<string, number> = {};
-        // Store counts as: "CS101-Lecture-A": 5
-        const sectionCounts: Record<string, number> = {};
-
-        results.forEach((row: any) => {
+        for (const row of results) {
             try {
                 const schedule = JSON.parse(row.schedule_json);
-                if (Array.isArray(schedule)) {
-                    schedule.forEach((item: any) => {
-                        if (item && item.courseCode) {
-                            courseCounts[item.courseCode] = (courseCounts[item.courseCode] || 0) + 1;
-
-                            // Count detailed sections if available
-                            // item structure: { courseCode, selectedLectureId, selectedTutorialId, selectedLabId, selectedMthsGroup ... }
-
-                            if (item.selectedLectureId) {
-                                const key = `${item.courseCode} Lecture ${item.selectedLectureId}`;
-                                sectionCounts[key] = (sectionCounts[key] || 0) + 1;
-                            }
-                            if (item.selectedTutorialId) {
-                                const key = `${item.courseCode} Tutorial ${item.selectedTutorialId}`;
-                                sectionCounts[key] = (sectionCounts[key] || 0) + 1;
-                            }
-                            if (item.selectedLabId) {
-                                const key = `${item.courseCode} Lab ${item.selectedLabId}`;
-                                sectionCounts[key] = (sectionCounts[key] || 0) + 1;
-                            }
-                            if (item.selectedMthsGroup) {
-                                const key = `${item.courseCode} Group ${item.selectedMthsGroup}`;
-                                sectionCounts[key] = (sectionCounts[key] || 0) + 1;
-                            }
-                        }
-                    });
+                if (!Array.isArray(schedule)) continue;
+                for (const item of schedule) {
+                    if (!item?.courseCode) continue;
+                    courseCounts.set(item.courseCode, (courseCounts.get(item.courseCode) || 0) + 1);
+                    for (const [field, label] of SECTION_FIELDS) {
+                        if (!item[field]) continue;
+                        const key = `${item.courseCode} ${label} ${item[field]}`;
+                        const students = sectionStudents.get(key) || new Set<string>();
+                        sectionStudents.set(key, students.add(row.student_id));
+                    }
                 }
-            } catch (e) {
-                // Ignore parsing errors for individual rows
+            } catch {
+                // One corrupt row must not hide every other statistic.
             }
+        }
+
+        return jsonResponse({
+            totalSchedules: total?.count || 0,
+            courseStats: Array.from(courseCounts, ([code, count]) => ({ code, count }))
+                .sort((a, b) => b.count - a.count),
+            sectionStats: Array.from(sectionStudents, ([name, students]) => ({ name, count: students.size }))
+                .sort((a, b) => b.count - a.count),
         });
-
-        // Convert to array and sort
-        const courseStats = Object.entries(courseCounts)
-            .map(([code, count]) => ({ code, count }))
-            .sort((a, b) => b.count - a.count);
-
-        // Convert section stats to array and sort
-        const sectionStatsArray = Object.entries(sectionCounts)
-            .map(([name, count]) => ({ name, count }))
-            .sort((a, b) => b.count - a.count);
-
-        return new Response(JSON.stringify({
-            totalSchedules: results.length,
-            courseStats,
-            sectionStats: sectionStatsArray
-        }), {
-            headers: { "Content-Type": "application/json" }
-        });
-
     } catch (e) {
-        return new Response(`Error: ${e}`, { status: 500 });
+        console.error("Statistics failed", e);
+        return jsonResponse({ error: "Failed to compute statistics" }, 500);
     }
 };

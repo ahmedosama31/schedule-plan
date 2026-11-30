@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Calendar, CheckCircle2, Clock, Users, X } from 'lucide-react';
 import { FriendOptimizationResult, FriendScheduleOption } from '../friendOptimizer';
+import { formatDuration } from '../lib/scheduleDisplay';
 
 interface Props {
     result: FriendOptimizationResult | null;
@@ -8,20 +9,12 @@ interface Props {
     onClose: () => void;
 }
 
-const formatGap = (hours: number) => {
-    const roundedMinutes = Math.round(hours * 60);
-    if (roundedMinutes === 0) return 'No gaps';
-    const wholeHours = Math.floor(roundedMinutes / 60);
-    const minutes = roundedMinutes % 60;
-    return [wholeHours ? `${wholeHours}h` : '', minutes ? `${minutes}m` : ''].filter(Boolean).join(' ');
-};
-
 const Metrics: React.FC<{ label: string; option: FriendScheduleOption['student1'] }> = ({ label, option }) => (
     <div className="rounded-lg bg-[--bg-tertiary] p-3 text-xs text-[--text-secondary]">
         <div className="mb-2 font-semibold text-[--text-primary]">{label}</div>
         <div className="flex flex-wrap gap-x-3 gap-y-1">
             <span className="inline-flex items-center gap-1"><Calendar size={12} />{option.dayCount} days</span>
-            <span className="inline-flex items-center gap-1"><Clock size={12} />{formatGap(option.gapScore)}</span>
+            <span className="inline-flex items-center gap-1"><Clock size={12} />{formatDuration(option.gapScore) || 'No gaps'}</span>
             <span>{option.healthScore}/100 health</span>
         </div>
     </div>

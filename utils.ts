@@ -66,6 +66,58 @@ export interface ConflictSuggestion {
   };
 }
 
+const MAX_SUGGESTIONS = 2;
+
+const describeTime = (section?: Section) => section?.sessions[0]
+  ? `${section.sessions[0].day} ${section.sessions[0].startString}`
+  : 'another time';
+
+// Moves one side of a conflict somewhere that is free of clashes.
+const findMoves = (
+  courseCode: string,
+  sectionTypeName: string,
+  selections: CourseSelection[],
+  allCourses: Course[]
+): ConflictSuggestion[] => {
+  const selection = selections.find(s => s.course.code === courseCode);
+  const course = allCourses.find(c => c.code === courseCode);
+  if (!selection || !course) return [];
+
+  if (course.isMTHS) {
+    if (selection.lockedMthsGroup) return [];
+    // A new group replaces the whole course, so compare it against the other courses only.
+    const others = selections.filter(s => s.course.code !== courseCode);
+    return Array.from(new Set<string>(course.sections.map(s => s.group)))
+      .filter(group => group !== selection.selectedMthsGroup)
+      .map(group => ({ group, sections: course.sections.filter(s => s.group === group) }))
+      .filter(({ sections }) => sections.every(section => !getConflict(section, others)))
+      .map(({ group, sections }) => ({
+        label: `Switch ${courseCode} to Group ${group} (${describeTime(sections[0])})`,
+        courseCode,
+        action: { type: 'mths_group' as const, newGroup: group }
+      }));
+  }
+
+  const type = Object.values(SectionType).find(value => value === sectionTypeName);
+  if (!type) return [];
+
+  const [selectedId, locked] = {
+    [SectionType.Lecture]: [selection.selectedLectureId, selection.lockedLecture],
+    [SectionType.Tutorial]: [selection.selectedTutorialId, selection.lockedTutorial],
+    [SectionType.Lab]: [selection.selectedLabId, selection.lockedLab],
+  }[type] as [string | undefined, boolean | undefined];
+  if (locked) return [];
+
+  // getConflict ignores the same course's section of this type, but still checks its other types.
+  return course.sections
+    .filter(section => section.type === type && section.id !== selectedId && !getConflict(section, selections))
+    .map(section => ({
+      label: `Switch ${courseCode} ${type} to ${section.group} (${describeTime(section)})`,
+      courseCode,
+      action: { type: 'section' as const, sectionType: type, newSectionId: section.id }
+    }));
+};
+
 // Helper to suggest alternatives for conflicts
 export const getConflictAlternatives = (
   conflict: {
@@ -79,105 +131,12 @@ export const getConflictAlternatives = (
   selections: CourseSelection[],
   allCourses: Course[]
 ): ConflictSuggestion[] => {
-  const suggestions: ConflictSuggestion[] = [];
+  const first = findMoves(conflict.course1, conflict.section1Type, selections, allCourses);
+  const suggestions = first.length >= MAX_SUGGESTIONS
+    ? first
+    : [...first, ...findMoves(conflict.course2, conflict.section2Type, selections, allCourses)];
 
-  // Find the actual course objects involved
-  const c1Selection = selections.find(s => s.course.code === conflict.course1);
-  const c1Raw = allCourses.find(c => c.code === conflict.course1);
-
-  if (!c1Selection || !c1Raw) return suggestions;
-
-  // We'll try to find alternatives for Course 1
-  // Determine which section type is conflicting based on string (Lecture/Tutorial/Lab)
-  let typeToCheck: SectionType | null = null;
-  if (conflict.section1Type === 'Lecture') typeToCheck = SectionType.Lecture;
-  else if (conflict.section1Type === 'Tutorial') typeToCheck = SectionType.Tutorial;
-  else if (conflict.section1Type === 'Lab') typeToCheck = SectionType.Lab;
-
-  if (!typeToCheck && !c1Raw.isMTHS) return suggestions;
-
-  // For MTHS, we check other groups
-  if (c1Raw.isMTHS) {
-    const currentGroup = c1Selection.selectedMthsGroup;
-    // Get all unique groups
-    const groups = Array.from(new Set<string>(c1Raw.sections.map(s => s.group)));
-
-    for (const group of groups) {
-      if (group === currentGroup) continue;
-
-      // Build a hypothetical selection with this new group
-      const hypotheticalSelection: CourseSelection = {
-        ...c1Selection,
-        selectedMthsGroup: group
-      };
-
-      // Create list of OTHER selections (excluding current c1)
-      const otherSelections = selections.filter(s => s.course.code !== conflict.course1);
-
-      // Check if this new group conflicts with anything in otherSelections
-      // We use getConflict which checks a SECTION against selections.
-      // MTHS has multiple sections per group (Lec + Tut). We need to check both.
-      const groupSections = c1Raw.sections.filter(s => s.group === group);
-      let valid = true;
-
-      for (const section of groupSections) {
-        if (getConflict(section, otherSelections)) {
-          valid = false;
-          break;
-        }
-      }
-
-      if (valid) {
-        // Find time string for this group (just take first session of first section for brevity)
-        const timeStr = groupSections[0]?.sessions[0]
-          ? `${groupSections[0].sessions[0].day} ${groupSections[0].sessions[0].startString}`
-          : 'another time';
-        suggestions.push({
-          label: `Switch ${conflict.course1} to Group ${group} (${timeStr})`,
-          courseCode: conflict.course1,
-          action: {
-            type: 'mths_group',
-            newGroup: group
-          }
-        });
-        if (suggestions.length >= 2) return suggestions; // Limit suggestions
-      }
-    }
-  } else if (typeToCheck) {
-    // Regular course - find other sections of this type
-    const alternatives = c1Raw.sections.filter(s => s.type === typeToCheck);
-
-    for (const altSection of alternatives) {
-      // Skip if it's the one currently selected (hard to know exact ID from conflict string, but we can check ID if we had it. 
-      // Simplified: just check if it conflicts with others. If it's the current one, it WILL conflict with the other conflicting course.
-      // So if getConflict returns null, it's a valid move (and thus different from current state).
-
-      const otherSelections = selections.filter(s => s.course.code !== conflict.course1);
-
-      // CRITICAL: We also need to check "internal" conflict if we swap? 
-      // Actually getConflict checks against current selections. 
-      // If we swap Lec, we need to make sure the NEW Lec doesn't conflict with our OWN Tut/Lab?
-      // The current getConflict implementation checks against "currentSelections".
-      // If we pass otherSelections (which has our own Tut/Lab), it will verify that too.
-      // So yes, passing otherSelections is correct.
-
-      if (!getConflict(altSection, otherSelections)) {
-        const timeStr = altSection.sessions[0]
-          ? `${altSection.sessions[0].day} ${altSection.sessions[0].startString}`
-          : 'another time';
-        suggestions.push({
-          label: `Switch ${conflict.course1} ${conflict.section1Type} to ${altSection.group} (${timeStr})`,
-          courseCode: conflict.course1,
-          action: {
-            type: 'section',
-            sectionType: typeToCheck,
-            newSectionId: altSection.id
-          }
-        });
-        if (suggestions.length >= 2) break;
-      }
-    }
-  }
-
-  return suggestions;
+  return suggestions
+    .filter((item, index) => suggestions.findIndex(other => other.label === item.label) === index)
+    .slice(0, MAX_SUGGESTIONS);
 };

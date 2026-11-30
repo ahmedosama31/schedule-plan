@@ -6,7 +6,7 @@ A student-first schedule planner built because the university portal lists cours
 Our university website does not let students assemble a workable schedule before registration opens. You cannot see conflicts, compare options, or optimize for fewer days.
 
 ## The Solution
-This app lets students build schedules visually, then optimize them to thier preferences and save them.
+This app lets students build schedules visually, then optimize them to their preferences and save them.
 
 ## Key Features
 - Fast course search and add with live suggestions
@@ -33,10 +33,18 @@ This app lets students build schedules visually, then optimize them to thier pre
 - Cloudflare Pages Functions, D1
 
 ## Local Development
+Requires Node 22.13 or newer. Styles are compiled by Tailwind during the build (`tailwind.config.js`, `index.css`).
+
 1. `npm install`
 2. `npm run dev`
 
-Note: `GET /api/courses` falls back to `data.ts` when the API is unavailable. Saving schedules and admin features require the API.
+`npm run dev` serves the frontend only: the course list falls back to the snapshots in `data/semesters/` (loaded through `data.ts`). Saving schedules and admin features need the API, so use the full stack setup below.
+
+## Checks
+
+- `npm test` runs the unit and API tests in `tests/`, plus the optimizer regression script
+- `npm run typecheck` type-checks the project
+- `npm run build` validates the catalogs, type-checks, and builds
 
 ## Semester Data Updates
 
@@ -47,8 +55,11 @@ For attachment-based imports (portal text, PDF, and workbook), follow `docs/seme
 ## Full Stack Setup (Cloudflare Pages + D1)
 1. Create a D1 database
    `npx wrangler d1 create schedule-db`
-2. Apply schema
-   `npx wrangler d1 execute schedule-db --file=./schema.sql`
+2. Apply the schema to a new, empty database
+   `npx wrangler d1 execute schedule-db --local --file=./schema.sql`
+
+   **Warning:** `schema.sql` drops every table first, including saved schedules and catalog
+   history. Never run it against a database that holds data; use `migrations/` instead.
 3. Build the frontend
    `npm run build`
 4. Run locally with Pages Functions
@@ -78,6 +89,9 @@ Admin endpoints read the encrypted `ADMIN_PASSWORD` Pages secret. Configure it i
 - `components/` UI building blocks
 - `functions/api/` Cloudflare Pages Functions
 - `migrations/` D1 migrations
+- `lib/` client-side helpers (API access, save queue, parsing, grid layout)
+- `server/` request validation shared by the API functions
+- `tests/` unit and API tests
 - `data/semesters/` versioned static semester catalogs and provenance metadata
 - `scripts/` repeatable catalog import, archive, migration, and validation tools
 - `schema.sql` D1 schema

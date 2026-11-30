@@ -1,12 +1,15 @@
 import { AlertCircle, Clock, Lock, Unlock } from 'lucide-react';
 import React from 'react';
 import { useDroppable, useDraggable } from '@dnd-kit/core';
-import { CourseSelection, DayOfWeek, SectionType, CandidateItem } from '../types';
+import { CourseSelection, DayOfWeek, Section, SectionType, CandidateItem } from '../types';
+import { selectionsToChoices } from '../optimizer';
+import { FIRST_GRID_HOUR, formatTime, getCourseColor, GRID_HOURS as HOURS, tileEvents, WEEK_DAYS as DAYS } from '../lib/scheduleDisplay';
 
 interface Props {
   selections: CourseSelection[];
   candidateSections?: CandidateItem[];
-  onMobileReschedule?: (sectionId: string) => void;
+  /** Only for pages that handle drops; otherwise dragging would swallow clicks and do nothing. */
+  draggable?: boolean;
   onUpdateSelection?: (updated: CourseSelection) => void;
   onToggleLock?: (courseCode: string, sectionType: SectionType) => void;
 }
@@ -28,78 +31,24 @@ interface RenderItem {
   location?: string;
 }
 
-const HOURS = Array.from({ length: 13 }, (_, i) => i + 8); // 8:00 to 20:00 (8pm)
-const DAYS = [DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday];
-
-// Check if two time ranges overlap
-const timesOverlap = (start1: number, end1: number, start2: number, end2: number): boolean => {
-  return start1 < end2 && start2 < end1;
-};
-
-// Calculate tiling for overlapping events
-const tileEvents = (items: Omit<RenderItem, 'column' | 'totalColumns'>[]): RenderItem[] => {
-  if (items.length === 0) return [];
-
-  // Sort by start time, then by end time
-  const sorted = [...items].sort((a, b) => a.start - b.start || a.end - b.end);
-
-  // Assign columns to each event
-  const tiledItems: RenderItem[] = [];
-  const columns: { end: number }[] = []; // Track when each column becomes free
-
-  for (const item of sorted) {
-    // Find the first available column
-    let column = 0;
-    while (column < columns.length && columns[column].end > item.start) {
-      column++;
-    }
-
-    // Assign or create column
-    if (column >= columns.length) {
-      columns.push({ end: item.end });
-    } else {
-      columns[column].end = item.end;
-    }
-
-    tiledItems.push({ ...item, column, totalColumns: 0 }); // totalColumns will be calculated later
-  }
-
-  // Now we need to calculate totalColumns for each event based on overlapping events
-  for (let i = 0; i < tiledItems.length; i++) {
-    // Find all events that overlap with this one
-    const overlapping = tiledItems.filter(other =>
-      timesOverlap(tiledItems[i].start, tiledItems[i].end, other.start, other.end)
-    );
-
-    // The maximum column number + 1 among overlapping events is the totalColumns
-    const maxColumn = Math.max(...overlapping.map(e => e.column));
-    tiledItems[i].totalColumns = maxColumn + 1;
-  }
-
-  // Second pass: ensure all overlapping events have the same totalColumns
-  for (let i = 0; i < tiledItems.length; i++) {
-    const overlapping = tiledItems.filter(other =>
-      timesOverlap(tiledItems[i].start, tiledItems[i].end, other.start, other.end)
-    );
-    const maxTotalColumns = Math.max(...overlapping.map(e => e.totalColumns));
-    for (const item of overlapping) {
-      item.totalColumns = maxTotalColumns;
-    }
-  }
-
-  return tiledItems;
-};
+const SELECTED_ID_FIELD = {
+  [SectionType.Lecture]: 'selectedLectureId',
+  [SectionType.Tutorial]: 'selectedTutorialId',
+  [SectionType.Lab]: 'selectedLabId',
+} as const;
 
 const DraggableEvent: React.FC<{
   item: RenderItem;
   className: string;
   style: React.CSSProperties;
+  draggable: boolean;
   onMobileTap?: () => void;
   onToggleLock?: () => void;
-}> = ({ item, className, style, onMobileTap, onToggleLock }) => {
+}> = ({ item, className, style, draggable, onMobileTap, onToggleLock }) => {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: item.id,
-    data: { sectionId: item.id, name: item.name, courseCode: item.name, type: item.type, isMTHS: item.isMTHS }
+    data: { sectionId: item.id, name: item.name, courseCode: item.name, type: item.type, isMTHS: item.isMTHS },
+    disabled: !draggable
   });
 
   const dragStyle = transform
@@ -122,8 +71,8 @@ const DraggableEvent: React.FC<{
       ref={setNodeRef}
       style={{ ...style, ...dragStyle }}
       className={`${className} ${isDragging ? 'ring-2 ring-black shadow-xl' : ''} ${isOverlapping ? 'border-red-400 border-2' : ''} ${item.isLocked ? 'ring-2 ring-yellow-500' : ''}`}
-      {...(onMobileTap ? { onClick: onMobileTap } : listeners)}
-      {...attributes}
+      {...(onMobileTap ? { onClick: onMobileTap } : draggable ? listeners : {})}
+      {...(draggable ? attributes : {})}
       title={`${item.name} ${item.type}${item.isMTHS ? ' (Linked Group)' : ''}${isOverlapping ? ' - OVERLAPPING' : ''}${item.isLocked ? ' - LOCKED' : ''}`}
     >
       <div className="font-bold truncate pointer-events-none flex items-center gap-1">
@@ -176,7 +125,7 @@ const DroppableCandidate: React.FC<{ item: CandidateItem, style: React.CSSProper
 };
 
 
-const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], onMobileReschedule, onUpdateSelection, onToggleLock }) => {
+const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], draggable = false, onUpdateSelection, onToggleLock }) => {
   const [mobileRescheduleItem, setMobileRescheduleItem] = React.useState<RenderItem | null>(null);
   const [isMobile, setIsMobile] = React.useState(false);
 
@@ -200,46 +149,27 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], onM
 
     for (const selection of selections) {
       const { course } = selection;
-      let sectionsToRender: any[] = [];
-
-      if (course.isMTHS && selection.selectedMthsGroup) {
-        sectionsToRender = course.sections.filter(s => s.group === selection.selectedMthsGroup);
-      } else {
-        if (selection.selectedLectureId) sectionsToRender.push(course.sections.find(s => s.id === selection.selectedLectureId));
-        if (selection.selectedTutorialId) sectionsToRender.push(course.sections.find(s => s.id === selection.selectedTutorialId));
-        if (selection.selectedLabId) sectionsToRender.push(course.sections.find(s => s.id === selection.selectedLabId));
-      }
-
-      // Filter out undefineds
-      sectionsToRender = sectionsToRender.filter(Boolean);
+      const sectionsToRender: Section[] = selectionsToChoices([selection])[0].sections;
 
       for (const section of sectionsToRender) {
         // Determine if this section is locked
-        let isLocked = false;
-        if (course.isMTHS) {
-          isLocked = !!selection.lockedMthsGroup;
-        } else {
-          if (section.type === SectionType.Lecture) isLocked = !!selection.lockedLecture;
-          else if (section.type === SectionType.Tutorial) isLocked = !!selection.lockedTutorial;
-          else if (section.type === SectionType.Lab) isLocked = !!selection.lockedLab;
-        }
+        const isLocked = !!(course.isMTHS ? selection.lockedMthsGroup : {
+          [SectionType.Lecture]: selection.lockedLecture,
+          [SectionType.Tutorial]: selection.lockedTutorial,
+          [SectionType.Lab]: selection.lockedLab,
+        }[section.type]);
 
         for (const session of section.sessions) {
           rawItems.push({
-            id: section.id, // NOTE: Multiple sessions share this ID. This is bad for dnd-kit draggable ID!
-            // Dragging one session should drag the whole section conceptually?
-            // If I reuse ID, dnd-kit will pick the first one.
-            // I should make ID unique per session: `${section.id}-${day}-${start}`
-            // But dragging *any* session should identify the section.
-            // Let's attach unique key to draggable, but data points to real section ID.
-
+            // Unique per tile: a section can meet several times, and dnd-kit needs distinct ids.
+            id: `${section.id}|${session.day}|${session.startHour}`,
             name: course.code,
             courseName: course.name,
             type: section.type,
             day: session.day,
             start: session.startHour,
             end: session.endHour,
-            color: getColorForCourse(course.code),
+            color: getCourseColor(course.code),
             isMTHS: course.isMTHS,
             isLocked,
             location: session.location
@@ -248,28 +178,8 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], onM
       }
     }
 
-    // Uniqueness fix:
-    // We Map rawItems and append suffix to ID to make them valid unique keys for map/dnd
-    const uniqueRawItems = rawItems.map(item => ({
-      ...item,
-      // We keep original ID for logic, but need a unique ID for rendering/dragging? 
-      // No, RenderItem.id is used for useDraggable id. 
-      // If I change it, I must handle it in App.tsx.
-      // Actually, if a section has 2 sessions (Mon/Wed), and I drag Mon, 
-      // Wed session should probably stay? Or drag both?
-      // UI wise, it's easier to drag just the one tile.
-      // So let's make unique IDs: section.id + session suffix.
-      id: `${item.id}|${item.day}|${item.start}`
-    }));
-
     // Group by day and apply tiling
-    const tiledItems: RenderItem[] = [];
-    for (const day of DAYS) {
-      const dayItems = uniqueRawItems.filter(item => item.day === day);
-      tiledItems.push(...tileEvents(dayItems));
-    }
-
-    return tiledItems;
+    return DAYS.flatMap(day => tileEvents(rawItems.filter(item => item.day === day)));
   }, [selections]);
 
   return (
@@ -293,7 +203,8 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], onM
             <div className="border-r border-neutral-200 dark:border-neutral-800 bg-[--bg-secondary]">
               {HOURS.map(hour => (
                 <div key={hour} className="h-16 border-b border-neutral-100 dark:border-neutral-800/50 text-xs text-[--text-muted] p-1 text-center relative">
-                  <span className="absolute -top-2 left-0 right-0 font-medium">{hour}:00</span>
+                  {/* The first label sits inside its row so the sticky header cannot cover it. */}
+                  <span className={`absolute ${hour === FIRST_GRID_HOUR ? 'top-1' : '-top-2'} left-0 right-0 font-medium`}>{hour}:00</span>
                 </div>
               ))}
             </div>
@@ -308,7 +219,7 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], onM
 
                 {/* Render User Events */}
                 {renderItems.filter((item) => item.day === day).map((item) => {
-                  const top = (item.start - 8) * 64;
+                  const top = (item.start - FIRST_GRID_HOUR) * 64;
                   const height = (item.end - item.start) * 64;
                   const widthPercent = 100 / item.totalColumns;
                   const leftPercent = widthPercent * item.column;
@@ -318,6 +229,7 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], onM
                     <DraggableEvent
                       key={item.id}
                       item={item}
+                      draggable={draggable}
                       className={`absolute rounded-md p-1.5 text-xs shadow-sm border-l-4 overflow-hidden hover:z-30 transition-all hover:shadow-md ${item.color}`}
                       style={{
                         top: `${top}px`,
@@ -350,7 +262,7 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], onM
                   slotMap.forEach((items) => {
                     const itemCount = items.length;
                     items.forEach((c, idx) => {
-                      const top = (c.start - 8) * 64;
+                      const top = (c.start - FIRST_GRID_HOUR) * 64;
                       const height = (c.end - c.start) * 64;
                       const widthPercent = 100 / itemCount;
                       const leftPercent = widthPercent * idx;
@@ -398,68 +310,24 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], onM
                 </p>
 
                 {/* Section selector dropdown */}
-                {mobileRescheduleItem.type === 'Lecture' && (
-                  <select
-                    value={mobileRescheduleSelection.selectedLectureId || ''}
-                    onChange={(e) => {
-                      if (onUpdateSelection) {
-                        onUpdateSelection({ ...mobileRescheduleSelection, selectedLectureId: e.target.value });
-                        setMobileRescheduleItem(null);
-                      }
-                    }}
-                    className="w-full p-3 border border-[--border-secondary] rounded-xl bg-[--bg-primary] text-[--text-primary] text-sm focus:ring-2 focus:ring-[--text-primary]/20 outline-none"
-                  >
-                    {mobileRescheduleSelection.course.sections
-                      .filter(s => s.type === SectionType.Lecture)
-                      .map(section => (
-                        <option key={section.id} value={section.id}>
-                          Group {section.group}: {section.sessions.map(s => `${s.day.substring(0, 3)} ${s.startString}-${s.endString}`).join(', ')}
-                        </option>
-                      ))}
-                  </select>
-                )}
-
-                {mobileRescheduleItem.type === 'Tutorial' && (
-                  <select
-                    value={mobileRescheduleSelection.selectedTutorialId || ''}
-                    onChange={(e) => {
-                      if (onUpdateSelection) {
-                        onUpdateSelection({ ...mobileRescheduleSelection, selectedTutorialId: e.target.value });
-                        setMobileRescheduleItem(null);
-                      }
-                    }}
-                    className="w-full p-3 border border-[--border-secondary] rounded-xl bg-[--bg-primary] text-[--text-primary] text-sm focus:ring-2 focus:ring-[--text-primary]/20 outline-none"
-                  >
-                    {mobileRescheduleSelection.course.sections
-                      .filter(s => s.type === SectionType.Tutorial)
-                      .map(section => (
-                        <option key={section.id} value={section.id}>
-                          Group {section.group}: {section.sessions.map(s => `${s.day.substring(0, 3)} ${s.startString}-${s.endString}`).join(', ')}
-                        </option>
-                      ))}
-                  </select>
-                )}
-
-                {mobileRescheduleItem.type === 'Laboratory' && (
-                  <select
-                    value={mobileRescheduleSelection.selectedLabId || ''}
-                    onChange={(e) => {
-                      if (onUpdateSelection) {
-                        onUpdateSelection({ ...mobileRescheduleSelection, selectedLabId: e.target.value });
-                        setMobileRescheduleItem(null);
-                      }
-                    }}
-                    className="w-full p-3 border border-[--border-secondary] rounded-xl bg-[--bg-primary] text-[--text-primary] text-sm focus:ring-2 focus:ring-[--text-primary]/20 outline-none"
-                  >
-                    {mobileRescheduleSelection.course.sections
-                      .filter(s => s.type === SectionType.Lab)
-                      .map(section => (
-                        <option key={section.id} value={section.id}>
-                          Group {section.group}: {section.sessions.map(s => `${s.day.substring(0, 3)} ${s.startString}-${s.endString}`).join(', ')}
-                        </option>
-                      ))}
-                  </select>
-                )}
+                <select
+                  value={mobileRescheduleSelection[SELECTED_ID_FIELD[mobileRescheduleItem.type]] || ''}
+                  onChange={(e) => {
+                    if (onUpdateSelection) {
+                      onUpdateSelection({ ...mobileRescheduleSelection, [SELECTED_ID_FIELD[mobileRescheduleItem.type]]: e.target.value });
+                      setMobileRescheduleItem(null);
+                    }
+                  }}
+                  className="w-full p-3 border border-[--border-secondary] rounded-xl bg-[--bg-primary] text-[--text-primary] text-sm focus:ring-2 focus:ring-[--text-primary]/20 outline-none"
+                >
+                  {mobileRescheduleSelection.course.sections
+                    .filter(s => s.type === mobileRescheduleItem.type)
+                    .map(section => (
+                      <option key={section.id} value={section.id}>
+                        Group {section.group}: {section.sessions.map(s => `${s.day.substring(0, 3)} ${s.startString}-${s.endString}`).join(', ')}
+                      </option>
+                    ))}
+                </select>
 
                 <button
                   onClick={() => setMobileRescheduleItem(null)}
@@ -474,32 +342,6 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], onM
       </div>
     </div>
   );
-};
-
-const formatTime = (decimal: number) => {
-  let h = Math.floor(decimal);
-  const m = Math.round((decimal - h) * 60);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12 || 12; // Convert 0 to 12 for midnight, 13+ to 1-11
-  return `${h}:${m.toString().padStart(2, '0')} ${ampm}`;
-};
-
-const getColorForCourse = (code: string) => {
-  const colors = [
-    'bg-blue-100 border-blue-500 text-blue-800',
-    'bg-emerald-100 border-emerald-500 text-emerald-800',
-    'bg-purple-100 border-purple-500 text-purple-800',
-    'bg-amber-100 border-amber-500 text-amber-800',
-    'bg-rose-100 border-rose-500 text-rose-800',
-    'bg-indigo-100 border-indigo-500 text-indigo-800',
-    'bg-cyan-100 border-cyan-500 text-cyan-800',
-    'bg-lime-100 border-lime-500 text-lime-800',
-  ];
-  let hash = 0;
-  for (let i = 0; i < code.length; i++) {
-    hash = code.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
 };
 
 export default ScheduleGrid;

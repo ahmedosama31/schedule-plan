@@ -1,94 +1,114 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { DndContext, DragEndEvent, DragStartEvent, useSensor, useSensors, PointerSensor } from '@dnd-kit/core';
-import { Course, CourseSelection, SectionType, Section, CandidateItem } from '../types';
+import { Course, CourseSelection, SectionType, CandidateItem } from '../types';
 import CourseCard from '../components/CourseCard';
 import ScheduleGrid from '../components/ScheduleGrid';
 import OptimizerModal from '../components/OptimizerModal';
 import PreferencesPanel from '../components/PreferencesPanel';
 import ThemeToggle from '../components/ThemeToggle';
-import { optimizeSchedule, ScheduleOption, findConflicts, selectionsToChoices, ConflictInfo } from '../optimizer';
+import { optimizeSchedule, ScheduleOption, findConflicts, selectionsToChoices } from '../optimizer';
 import { SchedulePreferences, DEFAULT_PREFERENCES } from '../preferences';
-import { Search, Calendar, PlusCircle, ChevronDown, Save, Zap, Loader, LogOut, FileWarning, Share, X, BookOpen, Grid3x3, Users } from 'lucide-react';
+import { Search, Calendar, PlusCircle, Save, Zap, Loader, LogOut, FileWarning, Share, BookOpen, Grid3x3, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { fetchCourses, saveSchedule, loadSchedule, deleteSchedule, ScheduleResponse, resolveSectionId } from '../lib/api';
+import { fetchCourses, loadSchedule, saveQueue } from '../lib/api';
+import { parseSchedule, preserveLocks, serializeSchedule } from '../lib/scheduleSerialization';
+import { decodeShare } from '../lib/share';
 import WelcomeModal from '../components/WelcomeModal';
-import { getConflict, getConflictAlternatives, ConflictSuggestion } from '../utils';
-import PinModal from '../components/PinModal';
+import { getConflictAlternatives, ConflictSuggestion } from '../utils';
 import ShareModal from '../components/ShareModal';
 import SaveModal from '../components/SaveModal';
 import { DEFAULT_SCHEDULE_NAME, TERM_LABEL } from '../constants';
 
-type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
+type SaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'failed';
+
+const STUDENT_ID_KEY = 'student_id';
+const lastScheduleKey = (studentId: string) => `schedule_name:${studentId}`;
+
+const formatLastSaved = (timestamp: number) => new Date(timestamp * 1000).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit'
+});
 
 const SchedulerPage: React.FC = () => {
     const [courses, setCourses] = useState<Course[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [studentId, setStudentId] = useState<string | null>(null);
-    const [sessionPin, setSessionPin] = useState<string | null>(null);
     const [scheduleName, setScheduleName] = useState<string | null>(null);
     const [showWelcome, setShowWelcome] = useState(false);
-    const [showPinModal, setShowPinModal] = useState(false);
-    const [pinMode, setPinMode] = useState<'login' | 'create'>('login');
-    const [pendingId, setPendingId] = useState<string | null>(null);
-    const [pendingName, setPendingName] = useState<string | null>(null);
     const [selections, setSelections] = useState<CourseSelection[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [mobileTab, setMobileTab] = useState<'courses' | 'schedule'>('courses'); // Mobile-only tab state
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [isOptimizerOpen, setIsOptimizerOpen] = useState(false);
     const [optimizerResults, setOptimizerResults] = useState<ScheduleOption[]>([]);
     const [preferences, setPreferences] = useState<SchedulePreferences>(DEFAULT_PREFERENCES);
     const [isPreferencesExpanded, setIsPreferencesExpanded] = useState(false);
-    const [activeDragId, setActiveDragId] = useState<string | null>(null);
     const [candidateSections, setCandidateSections] = useState<CandidateItem[]>([]);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
     const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
-    const [isDirty, setIsDirty] = useState(false);
-    const [isNewUser, setIsNewUser] = useState(false); // Track first-time users for autosave
-    const [hasPromptedForPin, setHasPromptedForPin] = useState(false); // Track if we've prompted for PIN this session
+    // A schedule opened from a share link is never autosaved over the student's own work.
+    const [isSharedPreview, setIsSharedPreview] = useState(false);
+    const [editCount, setEditCount] = useState(0); // Bumped by every user edit; drives autosave
     const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
     const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
     const [saveError, setSaveError] = useState<string | null>(null);
-    const autosaveChangeCount = useRef(0);
-    const dirtyVersion = useRef(0);
-    const saveRequestId = useRef(0);
 
-    const markDirty = () => {
-        dirtyVersion.current += 1;
-        setIsDirty(true);
-        setSaveStatus('idle');
+    const markDirty = () => setEditCount(count => count + 1);
+
+    const activeSchedule = useRef({ studentId, name: scheduleName || DEFAULT_SCHEDULE_NAME });
+    activeSchedule.current = { studentId, name: scheduleName || DEFAULT_SCHEDULE_NAME };
+
+    useEffect(() => {
+        if (!editCount || !studentId || isSharedPreview) return;
+        setSaveStatus('pending');
         setSaveError(null);
-    };
+        void saveQueue.enqueue({
+            studentId,
+            scheduleName: scheduleName || DEFAULT_SCHEDULE_NAME,
+            scheduleJson: serializeSchedule(selections),
+            source: 'autosave'
+        });
+        // Only user edits trigger a write; loading a schedule must not.
+    }, [editCount]);
 
-    const serializeSelections = (items: CourseSelection[]) => items.map(s => ({
-        courseCode: s.course.code,
-        selectedLectureId: s.selectedLectureId,
-        selectedTutorialId: s.selectedTutorialId,
-        selectedLabId: s.selectedLabId,
-        selectedMthsGroup: s.selectedMthsGroup,
-        lockedLecture: s.lockedLecture,
-        lockedTutorial: s.lockedTutorial,
-        lockedLab: s.lockedLab,
-        lockedMthsGroup: s.lockedMthsGroup
-    }));
+    useEffect(() => saveQueue.subscribe(event => {
+        const { studentId: activeId, name } = activeSchedule.current;
+        if (event.job.studentId !== activeId || event.job.scheduleName !== name) return;
+        if (event.type === 'saving') setSaveStatus('saving');
+        if (event.type === 'saved') {
+            setLastSavedAt(event.result.updated_at || Math.floor(Date.now() / 1000));
+            setSaveStatus(event.remaining ? 'pending' : 'saved');
+            setSaveError(null);
+        }
+        if (event.type === 'failed') {
+            setSaveStatus('failed');
+            setSaveError(event.result.message || 'Save failed');
+        }
+    }), []);
 
-    const formatLastSaved = (timestamp: number) => new Date(timestamp * 1000).toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-
-    // Unsaved changes warning
+    // Warn about unsaved changes, and push pending saves out when the tab is hidden.
+    const hasUnsavableEdits = editCount > 0 && (!studentId || isSharedPreview);
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-            if (isDirty) {
+            if (saveQueue.hasUnsaved() || hasUnsavableEdits) {
                 e.preventDefault();
                 e.returnValue = '';
             }
         };
+        const handleVisibility = () => {
+            if (document.visibilityState === 'hidden') void saveQueue.flush();
+        };
         window.addEventListener('beforeunload', handleBeforeUnload);
-        return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-    }, [isDirty]);
+        document.addEventListener('visibilitychange', handleVisibility);
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+            document.removeEventListener('visibilitychange', handleVisibility);
+        };
+    }, [hasUnsavableEdits]);
+
+    useEffect(() => {
+        if (studentId && scheduleName) localStorage.setItem(lastScheduleKey(studentId), scheduleName);
+    }, [studentId, scheduleName]);
 
     // Configure drag sensors with activation constraints
     const sensors = useSensors(
@@ -115,279 +135,113 @@ const SchedulerPage: React.FC = () => {
         };
     }, []);
 
-    // Helper to parse saved JSON
-    const parseScheduleData = (json: string, courseList: Course[]) => {
-        try {
-            const parsed = JSON.parse(json);
-            return parsed.map((p: any) => {
-                const course = courseList.find(c => c.code === p.courseCode);
-                if (!course) return null;
-                return {
-                    course,
-                    selectedLectureId: resolveSectionId(course, p.selectedLectureId),
-                    selectedTutorialId: resolveSectionId(course, p.selectedTutorialId),
-                    selectedLabId: resolveSectionId(course, p.selectedLabId),
-                    selectedMthsGroup: p.selectedMthsGroup,
-                    // Restore lock state if saved
-                    lockedLecture: p.lockedLecture,
-                    lockedTutorial: p.lockedTutorial,
-                    lockedLab: p.lockedLab,
-                    lockedMthsGroup: p.lockedMthsGroup
-                };
-            }).filter(Boolean);
-        } catch (e) {
-            return [];
+    /** Signs a student in and shows the schedule they used last. Returns false on a network error. */
+    const openStudent = async (id: string, courseList: Course[], isCancelled = () => false) => {
+        let name = localStorage.getItem(lastScheduleKey(id)) || DEFAULT_SCHEDULE_NAME;
+        let status = await loadSchedule(id, name);
+        if (status && !status.exists && name !== DEFAULT_SCHEDULE_NAME) {
+            name = DEFAULT_SCHEDULE_NAME;
+            status = await loadSchedule(id, name);
         }
+        if (isCancelled()) return true;
+        if (!status) return false;
+
+        const json = status.exists ? status.schedule_json : undefined;
+        localStorage.setItem(STUDENT_ID_KEY, id);
+        setStudentId(id);
+        setScheduleName(name);
+        setSelections(json ? parseSchedule(json, courseList) : []);
+        setIsSharedPreview(false);
+        setLastSavedAt(null);
+        setSaveStatus(json ? 'saved' : 'idle');
+        return true;
     };
 
     // Load courses and user data on mount
     useEffect(() => {
+        let cancelled = false;
         const init = async () => {
             setIsLoading(true);
             try {
-                const courseData = await fetchCourses();
+                // Finish any save still in flight from another page before reading schedules back.
+                const [courseData] = await Promise.all([fetchCourses(), saveQueue.flush()]);
+                if (cancelled) return;
                 setCourses(courseData);
 
-                // Check for shared schedule in URL
-                const urlParams = new URLSearchParams(window.location.search);
-                const shareData = urlParams.get('share');
+                const cachedId = localStorage.getItem(STUDENT_ID_KEY);
 
+                // Check for shared schedule in URL
+                const shareData = new URLSearchParams(window.location.search).get('share');
                 if (shareData) {
-                    try {
-                        const decoded = JSON.parse(atob(shareData));
-                        const sharedSelections = decoded.map((item: any) => {
-                            const course = courseData.find(c => c.code === item.c);
-                            if (!course) return null;
-                            return {
-                                course,
-                                selectedLectureId: resolveSectionId(course, item.l),
-                                selectedTutorialId: resolveSectionId(course, item.t),
-                                selectedLabId: resolveSectionId(course, item.b),
-                                selectedMthsGroup: item.m
-                            };
-                        }).filter(Boolean);
-                        setSelections(sharedSelections);
-                        setShowWelcome(false);
-                        // Clear the URL param after loading
-                        window.history.replaceState({}, '', window.location.pathname);
-                    } catch (e) {
-                        console.error('Failed to parse shared schedule', e);
+                    // Clear the URL param after reading it
+                    window.history.replaceState({}, '', window.location.pathname);
+                    const shared = decodeShare(shareData, courseData);
+                    if (shared?.length) {
+                        setSelections(shared);
+                        setStudentId(cachedId);
+                        setIsSharedPreview(true);
+                        return;
                     }
-                    setIsLoading(false);
-                    return;
+                    alert('That share link is invalid, or its courses are no longer offered.');
                 }
 
-                const cachedId = localStorage.getItem('student_id');
-                if (cachedId) {
-                    setStudentId(cachedId);
-                    // Check status
-                    const status = await loadSchedule(cachedId);
-
-                    if (status && status.exists && !status.protected && status.schedule_json) {
-                        setSelections(parseScheduleData(status.schedule_json, courseData));
-                        setScheduleName(status.schedule_name || DEFAULT_SCHEDULE_NAME);
-                        setSaveStatus('saved');
-                        setShowWelcome(false);
-                    } else if (status && status.exists && status.protected) {
-                        // Protected: Logged out effectively. Show Welcome.
-                        setStudentId(null);
-                        setShowWelcome(true);
-                    } else {
-                        // Not found or network error?
-                        if (status && !status.exists) {
-                            setSelections([]);
-                            setScheduleName(DEFAULT_SCHEDULE_NAME);
-                            setShowWelcome(false);
-                        } else {
-                            setShowWelcome(true);
-                        }
-                    }
-                } else {
-                    setShowWelcome(true);
+                if (!cachedId || !await openStudent(cachedId, courseData, () => cancelled)) {
+                    if (!cancelled) setShowWelcome(true);
                 }
             } catch (e) {
                 console.error("Init error", e);
-                setShowWelcome(true);
+                if (!cancelled) setShowWelcome(true);
             } finally {
-                setIsLoading(false);
+                if (!cancelled) setIsLoading(false);
             }
         };
         init();
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     const handleLogin = async (id: string) => {
-        setIsLoading(true);
-        const status = await loadSchedule(id);
-        setIsLoading(false);
+        setShowWelcome(false);
 
-        if (!status) {
-            alert("Network error checking ID");
+        if (isSharedPreview) {
+            // Keep the shared schedule on screen and ask what to call the copy.
+            localStorage.setItem(STUDENT_ID_KEY, id);
+            setStudentId(id);
+            setScheduleName(null);
+            setIsSaveModalOpen(true);
             return;
         }
 
-        // PIN feature DISABLED - log in directly for all users
-        // Original PIN check code preserved for future re-activation:
-        // if (status.exists && status.protected) {
-        //     setPendingId(id);
-        //     setPinMode('login');
-        //     setShowPinModal(true);
-        //     setShowWelcome(false);
-        //     return;
-        // }
-
-        setStudentId(id);
-        localStorage.setItem('student_id', id);
-        setShowWelcome(false);
-        setSessionPin(null);
-        setScheduleName(status.exists ? status.schedule_name || DEFAULT_SCHEDULE_NAME : DEFAULT_SCHEDULE_NAME);
-        setIsNewUser(!status.exists);
-
-        if (status.exists && status.schedule_json) {
-            setSelections(parseScheduleData(status.schedule_json, courses));
-            setSaveStatus('saved');
-        } else {
-            setSelections([]);
-            setSaveStatus('idle');
-        }
-    };
-
-    const handlePinSubmit = async (pin: string, name?: string) => {
-        setShowPinModal(false);
-
-        if (pinMode === 'login' && pendingId) {
-            setIsLoading(true);
-            const status = await loadSchedule(pendingId, pin);
-            setIsLoading(false);
-
-            if (status && status.exists && !status.protected && status.schedule_json) {
-                setStudentId(pendingId);
-                localStorage.setItem('student_id', pendingId);
-                setSessionPin(pin);
-                setScheduleName(status.schedule_name || DEFAULT_SCHEDULE_NAME);
-            setSelections(parseScheduleData(status.schedule_json, courses));
-            setSaveStatus('saved');
-            setPendingId(null);
-                setPendingName(null);
-            } else {
-                alert("Incorrect PIN");
-                setStudentId(null);
-                setShowWelcome(true);
-            }
-        } else if (pinMode === 'create' && studentId) {
-            // Saving (PIN feature disabled, but keeping flow intact)
-            await performSave();
-        }
-    };
-
-    const handleReset = async () => {
-        if (!pendingId) return;
         setIsLoading(true);
-        const success = await deleteSchedule(pendingId);
+        const opened = await openStudent(id, courses);
         setIsLoading(false);
-
-        setShowPinModal(false);
-
-        if (success) {
-            alert("Schedule deleted. You can now create a new one.");
-            // Reset to clean slate for this ID
-            setStudentId(pendingId);
-            localStorage.setItem('student_id', pendingId);
-            setSelections([]);
-            setSessionPin(null);
-            setScheduleName(DEFAULT_SCHEDULE_NAME);
-            setPendingId(null);
-            setPendingName(null);
-            setShowWelcome(false); // Actually stay logged in as per flow "make a new one"
-        } else {
-            alert("Failed to delete schedule.");
-            setStudentId(null);
+        if (!opened) {
+            alert("Network error checking ID");
             setShowWelcome(true);
         }
     };
 
-    const handleLogout = () => {
-        setStudentId(null);
-        setSessionPin(null);
-        setScheduleName(null);
-        localStorage.removeItem('student_id');
-        setSelections([]);
-        setIsDirty(false);
-        setShowWelcome(true);
+    const handleReturnToOwnSchedule = async () => {
+        if (!studentId) return;
+        setIsLoading(true);
+        const opened = await openStudent(studentId, courses);
+        setIsLoading(false);
+        if (!opened) alert('Failed to load your schedule');
     };
 
-    useEffect(() => {
-        // Autosave for all logged-in users. Empty schedules are saved after a user clears courses.
-        if (!studentId || !isDirty) return;
-
-        autosaveChangeCount.current += 1;
-        const versionAtSchedule = dirtyVersion.current;
-
-        const save = async (attempt = 1) => {
-            const requestId = ++saveRequestId.current;
-            const activeScheduleName = scheduleName || DEFAULT_SCHEDULE_NAME;
-            const dataToSave = serializeSelections(selections);
-            setSaveStatus('saving');
-            setSaveError(null);
-
-            const result = await saveSchedule(studentId, JSON.stringify(dataToSave), undefined, activeScheduleName, 'autosave');
-
-            if (result.success) {
-                if (requestId === saveRequestId.current && versionAtSchedule === dirtyVersion.current) {
-                    setIsDirty(false);
-                    autosaveChangeCount.current = 0;
-                    setScheduleName(result.schedule_name || activeScheduleName);
-                    setLastSavedAt(result.updated_at || Math.floor(Date.now() / 1000));
-                    setSaveStatus('saved');
-                }
-                return;
-            }
-
-            if (attempt < 3) {
-                window.setTimeout(() => save(attempt + 1), attempt * 1200);
-                return;
-            }
-
-            if (requestId === saveRequestId.current) {
-                setSaveStatus('failed');
-                setSaveError(result.message || 'Autosave failed');
-            }
-        };
-
-        if (autosaveChangeCount.current >= 5) {
-            // Immediate save after 5 changes
-            save();
-            return;
-        } else {
-            // Debounce for 600ms
-            const timeoutId = setTimeout(save, 600);
-            return () => clearTimeout(timeoutId);
-        }
-    }, [selections, studentId, isDirty, scheduleName]);
-
-    // Detect when schedule is complete (all required sections selected)
-    const isScheduleComplete = useMemo(() => {
-        if (selections.length === 0) return false;
-        return selections.every(sel => {
-            const course = sel.course;
-            if (course.isMTHS) return !!sel.selectedMthsGroup;
-
-            const hasLectures = course.sections.some(s => s.type === SectionType.Lecture);
-            const hasTutorials = course.sections.some(s => s.type === SectionType.Tutorial);
-            const hasLabs = course.sections.some(s => s.type === SectionType.Lab);
-
-            return (!hasLectures || !!sel.selectedLectureId) &&
-                (!hasTutorials || !!sel.selectedTutorialId) &&
-                (!hasLabs || !!sel.selectedLabId);
-        });
-    }, [selections]);
-
-    // PIN prompt on schedule completion - DISABLED (can be re-enabled later)
-    // useEffect(() => {
-    //     if (!studentId || !isNewUser || hasPromptedForPin || !isScheduleComplete) return;
-    //     setHasPromptedForPin(true);
-    //     setPinMode('create');
-    //     setShowPinModal(true);
-    // }, [isScheduleComplete, studentId, isNewUser, hasPromptedForPin]);
+    const handleLogout = () => {
+        void saveQueue.flush();
+        setStudentId(null);
+        setScheduleName(null);
+        localStorage.removeItem(STUDENT_ID_KEY);
+        setSelections([]);
+        setIsSharedPreview(false);
+        setEditCount(0);
+        setSaveStatus('idle');
+        setLastSavedAt(null);
+        setShowWelcome(true);
+    };
 
     // Filter available courses to add (exclude already selected)
     const availableCourses = useMemo(() => {
@@ -397,7 +251,7 @@ const SchedulerPage: React.FC = () => {
             (c.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 c.name.toLowerCase().includes(searchTerm.toLowerCase()))
         );
-    }, [selections, searchTerm]);
+    }, [courses, selections, searchTerm]);
 
     const activeConflicts = useMemo(() => {
         if (selections.length === 0) return [];
@@ -424,63 +278,28 @@ const SchedulerPage: React.FC = () => {
         markDirty();
     };
 
-    const performSave = async () => {
-        if (!studentId) return;
-
-        const dataToSave = serializeSelections(selections);
-        const activeScheduleName = scheduleName || DEFAULT_SCHEDULE_NAME;
-
-        const result = await saveSchedule(studentId, JSON.stringify(dataToSave), undefined, activeScheduleName, 'manual_save');
-
-        if (result.success) {
-            setIsDirty(false);
-            setScheduleName(result.schedule_name || activeScheduleName);
-            setLastSavedAt(result.updated_at || Math.floor(Date.now() / 1000));
-            setSaveStatus('saved');
-            alert('Schedule saved successfully!');
-        } else {
-            setSaveStatus('failed');
-            setSaveError(result.message || 'Save failed');
-            alert(`Failed to save: ${result.message}`);
-        }
-    };
-
-    const handleSave = async () => {
-        if (!studentId) return;
+    const handleSave = () => {
         // Open save modal for manual saves with custom names
-        setIsSaveModalOpen(true);
+        if (studentId) setIsSaveModalOpen(true);
+        else setShowWelcome(true);
     };
 
     const handleManualSave = async (name: string, saveLocks: boolean) => {
         if (!studentId) return;
 
-        const dataToSave = selections.map(s => {
-            const base = {
-                courseCode: s.course.code,
-                selectedLectureId: s.selectedLectureId,
-                selectedTutorialId: s.selectedTutorialId,
-                selectedLabId: s.selectedLabId,
-                selectedMthsGroup: s.selectedMthsGroup
-            };
+        // Switch first, so edits made while saving go to the new name.
+        setScheduleName(name);
+        setIsSharedPreview(false);
+        setSaveStatus('saving');
 
-            if (saveLocks) {
-                return {
-                    ...base,
-                    lockedLecture: s.lockedLecture,
-                    lockedTutorial: s.lockedTutorial,
-                    lockedLab: s.lockedLab,
-                    lockedMthsGroup: s.lockedMthsGroup
-                };
-            }
-
-            return base;
-        });
-
-        const result = await saveSchedule(studentId, JSON.stringify(dataToSave), undefined, name, 'manual_save');
+        const result = await saveQueue.enqueue({
+            studentId,
+            scheduleName: name,
+            scheduleJson: serializeSchedule(selections, { includeLocks: saveLocks }),
+            source: 'manual_save'
+        }, { immediate: true });
 
         if (result.success) {
-            setIsDirty(false);
-            setScheduleName(result.schedule_name || name);
             setLastSavedAt(result.updated_at || Math.floor(Date.now() / 1000));
             setSaveStatus('saved');
             alert(`Schedule "${name}" saved successfully!`);
@@ -494,17 +313,29 @@ const SchedulerPage: React.FC = () => {
     const handleLoadSchedule = async (name: string) => {
         if (!studentId) return;
         setIsLoading(true);
-        const status = await loadSchedule(studentId, undefined, name);
+        await saveQueue.flush();
+        if (saveQueue.hasUnsaved() && !confirm('Some changes could not be saved. Load another schedule anyway?')) {
+            setIsLoading(false);
+            return;
+        }
+        const status = await loadSchedule(studentId, name);
         setIsLoading(false);
 
-        if (status && status.exists && !status.protected && status.schedule_json) {
-            setSelections(parseScheduleData(status.schedule_json, courses));
+        if (status && status.exists && status.schedule_json) {
+            setSelections(parseSchedule(status.schedule_json, courses));
             setScheduleName(name);
-            setIsDirty(false);
+            setIsSharedPreview(false);
+            setLastSavedAt(null);
             setSaveStatus('saved');
         } else {
             alert('Failed to load schedule');
         }
+    };
+
+    const handleScheduleDeleted = (name: string) => {
+        if (name !== scheduleName) return;
+        setSaveStatus('idle');
+        setLastSavedAt(null);
     };
 
     const handleOptimize = () => {
@@ -527,14 +358,14 @@ const SchedulerPage: React.FC = () => {
                 const days = preferences.avoidDays.map(d => d.substring(0, 3)).join(', ');
                 activePrefs.push(`Avoiding: ${days}`);
             }
-            if (preferences.preferConsecutive) {
-                activePrefs.push('Preferring consecutive classes');
-            }
             if (preferences.noLongDays) {
                 activePrefs.push('No days spanning more than 9 hours');
             }
             if (preferences.excludeSingleSessionDays) {
                 activePrefs.push('No days with only 1 class');
+            }
+            if (selections.some(sel => sel.lockedLecture || sel.lockedTutorial || sel.lockedLab || sel.lockedMthsGroup)) {
+                activePrefs.push('Locked sections');
             }
 
             let errorMsg = '⚠️ No valid schedules found with your current preferences.';
@@ -553,30 +384,14 @@ const SchedulerPage: React.FC = () => {
     };
 
     const handleApplyOptimization = (newSelections: CourseSelection[]) => {
-        // Preserve lock flags from current selections
-        const selectionsWithLocks = newSelections.map(newSel => {
-            const oldSel = selections.find(s => s.course.code === newSel.course.code);
-            if (oldSel) {
-                return {
-                    ...newSel,
-                    lockedLecture: oldSel.lockedLecture,
-                    lockedTutorial: oldSel.lockedTutorial,
-                    lockedLab: oldSel.lockedLab,
-                    lockedMthsGroup: oldSel.lockedMthsGroup
-                };
-            }
-            return newSel;
-        });
-        setSelections(selectionsWithLocks);
+        setSelections(preserveLocks(newSelections, selections));
         setIsOptimizerOpen(false);
         markDirty();
         // Autosave will handle saving automatically via the useEffect
     };
 
     const handleDragStart = (event: DragStartEvent) => {
-        const { active } = event;
-        setActiveDragId(String(active.id));
-        const data = active.data.current;
+        const data = event.active.data.current;
 
         // Check if dragging a grid event (RenderItem from ScheduleGrid)
         if (data && data.name && data.type) {
@@ -635,7 +450,6 @@ const SchedulerPage: React.FC = () => {
     };
 
     const handleDragEnd = (event: DragEndEvent) => {
-        setActiveDragId(null);
         setCandidateSections([]);
 
         const { over } = event;
@@ -689,7 +503,7 @@ const SchedulerPage: React.FC = () => {
     };
 
     return (
-        <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+        <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={() => setCandidateSections([])}>
             <div className="flex flex-col h-screen overflow-hidden bg-[--bg-secondary] text-[--text-primary] transition-colors">
                 {isLoading && (
                     <div className="absolute inset-0 z-50 flex items-center justify-center bg-[--bg-primary]/90 backdrop-blur-sm">
@@ -710,7 +524,7 @@ const SchedulerPage: React.FC = () => {
                         </h1>
                     </div>
                     <div className="flex items-center gap-1">
-                        {studentId && (
+                        {studentId && !isSharedPreview && (
                             <div
                                 className={`hidden md:flex items-center gap-1.5 mr-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium ${saveStatus === 'failed'
                                     ? 'bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-300'
@@ -723,11 +537,13 @@ const SchedulerPage: React.FC = () => {
                                 {saveStatus === 'saving' && <Loader size={12} className="animate-spin" />}
                                 {saveStatus === 'failed'
                                     ? 'Autosave failed'
-                                    : saveStatus === 'saved' && lastSavedAt
-                                        ? `Saved ${formatLastSaved(lastSavedAt)}`
-                                        : isDirty
+                                    : saveStatus === 'saving'
+                                        ? 'Saving…'
+                                        : saveStatus === 'pending'
                                             ? 'Unsaved changes'
-                                            : 'Autosave ready'}
+                                            : saveStatus === 'saved'
+                                                ? lastSavedAt ? `Saved ${formatLastSaved(lastSavedAt)}` : 'Saved'
+                                                : 'Autosave ready'}
                             </div>
                         )}
                         {studentId && (
@@ -763,6 +579,14 @@ const SchedulerPage: React.FC = () => {
                         </button>
                     </div>
                 </header>
+
+                {isSharedPreview && (
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                        <span>Viewing a shared schedule. Nothing is saved until you save a copy.</span>
+                        <button onClick={handleSave} className="font-bold underline">Save a copy</button>
+                        {studentId && <button onClick={handleReturnToOwnSchedule} className="font-bold underline">Back to my schedule</button>}
+                    </div>
+                )}
 
                 <div className="flex flex-1 overflow-hidden relative pb-16 md:pb-0">
                     {/* Sidebar - Show on desktop always, on mobile only when mobileTab === 'courses' */}
@@ -831,7 +655,7 @@ const SchedulerPage: React.FC = () => {
                                 <div className="p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-xl">
                                     <div className="flex items-center gap-2 text-red-600 dark:text-red-400 font-bold text-sm mb-2">
                                         <FileWarning size={16} />
-                                        <span>{activeConflicts.length} Conflicts Detected</span>
+                                        <span>{activeConflicts.length} {activeConflicts.length === 1 ? 'Conflict' : 'Conflicts'} Detected</span>
                                     </div>
                                     <div className="space-y-2 max-h-48 overflow-y-auto">
                                         {activeConflicts.map((c, i) => {
@@ -925,26 +749,14 @@ const SchedulerPage: React.FC = () => {
 
                     {/* Main Schedule Grid - Show on desktop always, on mobile only when mobileTab === 'schedule' */}
                     <div className={`flex-1 relative bg-[--bg-secondary] p-3 md:p-4 overflow-hidden ${mobileTab === 'schedule' ? 'block' : 'hidden md:block'}`}>
-                        {!isSidebarOpen && (
-                            <button
-                                onClick={() => setIsSidebarOpen(true)}
-                                className="absolute top-4 left-4 z-10 bg-[--bg-primary] p-2 rounded-full shadow-md text-[--text-secondary] hover:text-[--text-primary] border border-[--border-primary]"
-                            >
-                                <ChevronDown className="rotate-[-90deg]" size={20} />
-                            </button>
-                        )}
-
                         <ScheduleGrid
                             selections={selections}
                             candidateSections={candidateSections}
+                            draggable
                             onUpdateSelection={updateSelection}
                             onToggleLock={handleToggleLock}
                         />
 
-                        {/* Sidebar Toggle for Desktop */}
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 z-0 hidden lg:block">
-                            {/* This is just a visual area where sidebar sits */}
-                        </div>
                     </div>
 
                     {/* Mobile Bottom Tab Navigation */}
@@ -982,17 +794,10 @@ const SchedulerPage: React.FC = () => {
                     onApply={handleApplyOptimization}
                 />
 
-                <WelcomeModal isOpen={showWelcome} onSubmit={handleLogin} />
-                <PinModal
-                    isOpen={showPinModal}
-                    mode={pinMode}
-                    scheduleName={pendingName || undefined}
-                    onSubmit={handlePinSubmit}
-                    onReset={handleReset}
-                    onCancel={() => {
-                        setShowPinModal(false);
-                        if (pinMode === 'login') setShowWelcome(true);
-                    }}
+                <WelcomeModal
+                    isOpen={showWelcome}
+                    onSubmit={handleLogin}
+                    onClose={isSharedPreview ? () => setShowWelcome(false) : undefined}
                 />
                 <ShareModal
                     isOpen={isShareModalOpen}
@@ -1006,6 +811,7 @@ const SchedulerPage: React.FC = () => {
                         currentScheduleName={scheduleName}
                         onSave={handleManualSave}
                         onLoad={handleLoadSchedule}
+                        onDeleted={handleScheduleDeleted}
                         onClose={() => setIsSaveModalOpen(false)}
                     />
                 )}

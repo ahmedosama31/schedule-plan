@@ -7,6 +7,7 @@
 
 import { Course, CourseSelection, Section, SectionType, DayOfWeek, ClassSession } from './types';
 import { SchedulePreferences, DEFAULT_PREFERENCES } from './preferences';
+import { WEEK_DAYS } from './lib/scheduleDisplay';
 
 /**
  * Represents a possible section choice for a single course.
@@ -44,16 +45,6 @@ export interface ConflictInfo {
     time: string;
 }
 
-// Day order for sorting
-const DAY_ORDER: DayOfWeek[] = [
-    DayOfWeek.Saturday,
-    DayOfWeek.Sunday,
-    DayOfWeek.Monday,
-    DayOfWeek.Tuesday,
-    DayOfWeek.Wednesday,
-    DayOfWeek.Thursday
-];
-
 // University timetable blocks leave ten minutes for changing rooms. That
 // passing time is not an idle gap; only free time beyond it should be scored.
 const PASSING_TIME_MINUTES = 10;
@@ -65,13 +56,19 @@ function calculateIdleGapHours(previousEnd: number, nextStart: number): number {
 }
 
 export interface ScheduleSearchLimits {
+    /** Cap on search steps (partial and complete schedules visited). */
     maxCombinationsChecked?: number;
+    /** How many of the best schedules to keep. */
     maxValidSchedules?: number;
     maxTimeMs?: number;
+    /** Also keep the best schedule for every distinct key, even outside the top results. */
+    representativeKey?: (choices: CourseChoice[]) => string;
 }
 
 export interface ScheduleSearchResult {
     options: ScheduleOption[];
+    /** Best schedule per distinct `representativeKey`; empty when no key was supplied. */
+    representatives: ScheduleOption[];
     checkedCount: number;
     limited: boolean;
     limitReason?: 'combinations' | 'valid-schedules' | 'time';
@@ -184,6 +181,12 @@ export function findConflicts(choices: CourseChoice[]): ConflictInfo[] {
     return conflicts;
 }
 
+/** True when any session of one choice overlaps any session of the other. */
+function choicesClash(a: CourseChoice, b: CourseChoice): boolean {
+    return a.sections.some(first => b.sections.some(second =>
+        first.sessions.some(s1 => second.sessions.some(s2 => sessionsOverlap(s1, s2)))));
+}
+
 /**
  * Gets all unique days used by a set of course choices.
  */
@@ -196,7 +199,7 @@ function getDaysUsed(choices: CourseChoice[]): DayOfWeek[] {
             }
         }
     }
-    return DAY_ORDER.filter(d => days.has(d));
+    return WEEK_DAYS.filter(d => days.has(d));
 }
 
 /**
@@ -242,34 +245,8 @@ function calculateGapScore(choices: CourseChoice[]): number {
 }
 
 /**
- * Generator that lazily yields Cartesian product combinations.
- * Significantly more memory efficient than generating all combinations array.
- */
-function* generateCombinations<T>(arrays: T[][]): Generator<T[]> {
-    if (arrays.length === 0) {
-        yield [];
-        return;
-    }
-
-    const [first, ...rest] = arrays;
-
-    if (rest.length === 0) {
-        for (const item of first) {
-            yield [item];
-        }
-        return;
-    }
-
-    for (const item of first) {
-        for (const dims of generateCombinations(rest)) {
-            yield [item, ...dims];
-        }
-    }
-}
-
-/**
- * Checks if a schedule violates hard preference constraints.
- * Returns true if the schedule should be EXCLUDED.
+ * Checks the constraints that can never be repaired by adding more courses.
+ * Returns true if a (possibly partial) schedule should be EXCLUDED.
  */
 function violatesHardConstraints(choices: CourseChoice[], prefs: SchedulePreferences): boolean {
     const dailyBounds = new Map<DayOfWeek, { start: number; end: number }>();
@@ -310,37 +287,27 @@ function violatesHardConstraints(choices: CourseChoice[], prefs: SchedulePrefere
         }
     }
 
-    // Check "exclude single session days" constraint
-    if (prefs.excludeSingleSessionDays) {
-        // Count lectures and tutorials per day
-        const sessionsPerDay = new Map<DayOfWeek, number>();
+    return false;
+}
 
-        for (const choice of choices) {
-            for (const section of choice.sections) {
-                // Only count lectures and tutorials, not labs
-                if (section.type === SectionType.Lecture || section.type === SectionType.Tutorial) {
-                    for (const session of section.sessions) {
-                        sessionsPerDay.set(
-                            session.day,
-                            (sessionsPerDay.get(session.day) || 0) + 1
-                        );
-                    }
+/** Only meaningful for a complete schedule: a later course can add a second class to a day. */
+function hasSingleSessionDay(choices: CourseChoice[]): boolean {
+    // Count lectures and tutorials per day, not labs
+    const sessionsPerDay = new Map<DayOfWeek, number>();
+
+    for (const choice of choices) {
+        for (const section of choice.sections) {
+            if (section.type === SectionType.Lecture || section.type === SectionType.Tutorial) {
+                for (const session of section.sessions) {
+                    sessionsPerDay.set(session.day, (sessionsPerDay.get(session.day) || 0) + 1);
                 }
-            }
-        }
-
-        // Check if any day has only 1 session
-        for (const [, count] of sessionsPerDay) {
-            if (count === 1) {
-                return true;
             }
         }
     }
 
-    return false;
+    return Array.from(sessionsPerDay.values()).includes(1);
 }
 
-/** Enumerates and ranks valid schedules while reporting whether a search cap was reached. */
 export function scheduleOptionSignature(option: ScheduleOption): string {
     return option.choices
         .map(choice => [
@@ -353,127 +320,85 @@ export function scheduleOptionSignature(option: ScheduleOption): string {
         .join('|');
 }
 
-export function compareScheduleOptions(a: ScheduleOption, b: ScheduleOption): number {
-    if (a.dayCount !== b.dayCount) return a.dayCount - b.dayCount;
-    if (a.gapScore !== b.gapScore) return a.gapScore - b.gapScore;
-    if (a.healthScore !== b.healthScore) return b.healthScore - a.healthScore;
+/** Ranks by days, then idle gaps (unless the student opted out), then health. */
+export function createScheduleComparator(preferences: Pick<SchedulePreferences, 'preferConsecutive'> = DEFAULT_PREFERENCES) {
+    const useGaps = preferences.preferConsecutive !== false;
 
-    const aSignature = scheduleOptionSignature(a);
-    const bSignature = scheduleOptionSignature(b);
-    return aSignature < bSignature ? -1 : aSignature > bSignature ? 1 : 0;
+    return (a: ScheduleOption, b: ScheduleOption): number => {
+        if (a.dayCount !== b.dayCount) return a.dayCount - b.dayCount;
+        if (useGaps && a.gapScore !== b.gapScore) return a.gapScore - b.gapScore;
+        if (a.healthScore !== b.healthScore) return b.healthScore - a.healthScore;
+
+        const aSignature = scheduleOptionSignature(a);
+        const bSignature = scheduleOptionSignature(b);
+        return aSignature < bSignature ? -1 : aSignature > bSignature ? 1 : 0;
+    };
 }
 
+/** The choices open to one course, narrowed to the student's locked sections where they still exist. */
+function getAllowedChoices(course: Course, locked?: CourseSelection): CourseChoice[] {
+    const allChoices = getAllChoicesForCourse(course);
+    if (!locked) return allChoices;
+
+    const matching = allChoices.filter(choice => course.isMTHS
+        ? !(locked.lockedMthsGroup && locked.selectedMthsGroup) || choice.mthsGroup === locked.selectedMthsGroup
+        : (!(locked.lockedLecture && locked.selectedLectureId) || choice.lectureId === locked.selectedLectureId) &&
+            (!(locked.lockedTutorial && locked.selectedTutorialId) || choice.tutorialId === locked.selectedTutorialId) &&
+            (!(locked.lockedLab && locked.selectedLabId) || choice.labId === locked.selectedLabId));
+
+    // A lock pointing at a section that has since been removed is ignored.
+    return matching.length > 0 ? matching : allChoices;
+}
+
+/** Enumerates and ranks valid schedules while reporting whether a search cap was reached. */
 export function enumerateScheduleOptions(
     courses: Course[],
     preferences: SchedulePreferences = DEFAULT_PREFERENCES,
     lockedSelections?: CourseSelection[],
     limits: ScheduleSearchLimits = {}
 ): ScheduleSearchResult {
-    if (courses.length === 0) return { options: [], checkedCount: 0, limited: false };
+    const empty: ScheduleSearchResult = { options: [], representatives: [], checkedCount: 0, limited: false };
+    if (courses.length === 0) return empty;
 
-    // Get all choices for each course, respecting locked selections
-    const choicesPerCourse = courses.map(c => {
-        const lockedSel = lockedSelections?.find(s => s.course.code === c.code);
+    // Drop choices that are invalid on their own before combining anything.
+    const choicesPerCourse = courses.map(course =>
+        getAllowedChoices(course, lockedSelections?.find(s => s.course.code === course.code))
+            .filter(choice => !violatesHardConstraints([choice], preferences) && findConflicts([choice]).length === 0)
+    );
 
-        // Check if this course has any locked sections
-        const hasLockedSections = lockedSel && (
-            lockedSel.lockedLecture ||
-            lockedSel.lockedTutorial ||
-            lockedSel.lockedLab ||
-            lockedSel.lockedMthsGroup
-        );
-
-        if (hasLockedSections && lockedSel) {
-            // Build fixed choice from locked selections
-            const sections: Section[] = [];
-            let lectureId = lockedSel.lockedLecture ? lockedSel.selectedLectureId : undefined;
-            let tutorialId = lockedSel.lockedTutorial ? lockedSel.selectedTutorialId : undefined;
-            let labId = lockedSel.lockedLab ? lockedSel.selectedLabId : undefined;
-            let mthsGroup = lockedSel.lockedMthsGroup ? lockedSel.selectedMthsGroup : undefined;
-
-            if (c.isMTHS && mthsGroup) {
-                // MTHS: use the locked group
-                const mthsSections = c.sections.filter(s => s.group === mthsGroup);
-                sections.push(...mthsSections);
-                return [{ course: c, sections, mthsGroup }];
-            } else {
-                // Regular course: mix locked and unlocked sections
-                const allChoices = getAllChoicesForCourse(c);
-
-                // Filter choices to only those matching locked sections
-                const filteredChoices = allChoices.filter(choice => {
-                    if (lectureId && choice.lectureId !== lectureId) return false;
-                    if (tutorialId && choice.tutorialId !== tutorialId) return false;
-                    if (labId && choice.labId !== labId) return false;
-                    return true;
-                });
-
-                return filteredChoices.length > 0 ? filteredChoices : allChoices;
-            }
-        } else {
-            // No locked sections, generate all choices
-            return getAllChoicesForCourse(c);
-        }
-    });
-
-    // Check for empty choices
-    if (choicesPerCourse.some(choices => choices.length === 0)) {
-        return { options: [], checkedCount: 0, limited: false };
-    }
-
-    // Use generator to iterate combinations without creating massive array
-    const generator = generateCombinations(choicesPerCourse);
+    if (choicesPerCourse.some(choices => choices.length === 0)) return empty;
 
     // Limits
     const MAX_COMBINATIONS_CHECKED = limits.maxCombinationsChecked ?? 2000000;
     const MAX_VALID_SCHEDULES = limits.maxValidSchedules ?? 5000;
     const MAX_TIME_MS = limits.maxTimeMs ?? 2000;
     const startTime = performance.now();
+    const compare = createScheduleComparator(preferences);
 
     let checkedCount = 0;
-    let limited = false;
     let limitReason: ScheduleSearchResult['limitReason'];
-    const validOptions: ScheduleOption[] = [];
+    let stopped = false;
+    let truncated = false;
+    let kept: ScheduleOption[] = [];
+    const representatives = new Map<string, ScheduleOption>();
+    const chosen: CourseChoice[] = [];
 
-    for (const choices of generator) {
-        checkedCount++;
-
-        // Check limits
-        if (checkedCount > MAX_COMBINATIONS_CHECKED) {
-            limited = true;
-            limitReason = 'combinations';
-            break;
+    const keepBest = () => {
+        kept.sort(compare);
+        if (kept.length > MAX_VALID_SCHEDULES) {
+            truncated = true;
+            kept = kept.slice(0, MAX_VALID_SCHEDULES);
         }
-        if (validOptions.length >= MAX_VALID_SCHEDULES) {
-            limited = true;
-            limitReason = 'valid-schedules';
-            break;
-        }
+    };
 
-        // Time check every 1000 items to avoid perf hit
-        if (checkedCount % 1000 === 0 && (performance.now() - startTime > MAX_TIME_MS)) {
-            limited = true;
-            limitReason = 'time';
-            break;
-        }
+    const record = () => {
+        if (preferences.excludeSingleSessionDays && hasSingleSessionDay(chosen)) return;
 
-        // 1. Check hard constraints (filtering)
-        if (violatesHardConstraints(choices, preferences)) {
-            continue;
-        }
-
-        // 2. Check conflicts
-        const conflicts = findConflicts(choices);
-        if (conflicts.length > 0) {
-            continue; // Skip conflicting schedules
-        }
-
-        // 3. Analyze and Score
+        const choices = [...chosen];
         const daysUsed = getDaysUsed(choices);
         const gapScore = calculateGapScore(choices);
         const { score: healthScore, flags } = calculateHealthAndFlags(choices, daysUsed);
-
-        validOptions.push({
+        const option: ScheduleOption = {
             choices,
             daysUsed,
             dayCount: daysUsed.length,
@@ -482,11 +407,59 @@ export function enumerateScheduleOptions(
             hasConflicts: false,
             conflicts: [],
             flags
-        });
-    }
+        };
 
-    validOptions.sort(compareScheduleOptions);
-    return { options: validOptions, checkedCount, limited, limitReason };
+        if (limits.representativeKey) {
+            const key = limits.representativeKey(choices);
+            const best = representatives.get(key);
+            if (!best || compare(option, best) < 0) representatives.set(key, option);
+        }
+
+        kept.push(option);
+        // Trim in batches so the whole space can be searched with bounded memory.
+        if (kept.length >= MAX_VALID_SCHEDULES * 2) keepBest();
+    };
+
+    // Depth-first search that abandons a branch at its first clash or broken constraint.
+    const search = (index: number) => {
+        if (index === choicesPerCourse.length) {
+            record();
+            return;
+        }
+
+        for (const choice of choicesPerCourse[index]) {
+            if (stopped) return;
+            checkedCount++;
+            if (checkedCount > MAX_COMBINATIONS_CHECKED) {
+                limitReason = 'combinations';
+                stopped = true;
+                return;
+            }
+            // Time check every 1000 items to avoid perf hit
+            if (checkedCount % 1000 === 0 && performance.now() - startTime > MAX_TIME_MS) {
+                limitReason = 'time';
+                stopped = true;
+                return;
+            }
+
+            if (chosen.some(other => choicesClash(other, choice))) continue;
+            chosen.push(choice);
+            if (!(preferences.noLongDays && violatesHardConstraints(chosen, preferences))) search(index + 1);
+            chosen.pop();
+        }
+    };
+
+    search(0);
+    keepBest();
+    if (truncated && !limitReason) limitReason = 'valid-schedules';
+
+    return {
+        options: kept,
+        representatives: Array.from(representatives.values()).sort(compare),
+        checkedCount,
+        limited: limitReason !== undefined,
+        limitReason
+    };
 }
 
 export function optimizeSchedule(
@@ -522,14 +495,13 @@ function calculateHealthAndFlags(choices: CourseChoice[], daysUsed: DayOfWeek[])
 
     // 2. Analyze each day
     let totalDayDuration = 0;
-    let dayDurations: number[] = [];
-    let hasEarlyStart = false;
+    const dayDurations: number[] = [];
+    let startsBeforeNine = false;
     let hasLateEnd = false;
     let hasLongDay = false;
-    let hasHugeGap = false;
     let hasGruelingBlock = false;
 
-    for (const [day, sessions] of sessionsByDay) {
+    for (const sessions of sessionsByDay.values()) {
         if (sessions.length === 0) continue;
         sessions.sort((a, b) => a.start - b.start);
 
@@ -542,10 +514,11 @@ function calculateHealthAndFlags(choices: CourseChoice[], daysUsed: DayOfWeek[])
 
         // -- Penalties --
 
+        if (firstStart < 9) startsBeforeNine = true;
+
         // Early Start Penalty (before 9:00 AM)
         if (firstStart < 9 && lastEnd > 13) {
             score -= 5;
-            hasEarlyStart = true;
         }
 
         // Late End Penalty (after 5:00 PM / 17:00)
@@ -576,7 +549,6 @@ function calculateHealthAndFlags(choices: CourseChoice[], daysUsed: DayOfWeek[])
                     currentBlock = 0;
                     if (idleGap > 3) {
                         score -= 8;
-                        hasHugeGap = true;
                     }
                 }
             }
@@ -605,9 +577,6 @@ function calculateHealthAndFlags(choices: CourseChoice[], daysUsed: DayOfWeek[])
     }
 
     // 4. Free Day Bonus
-    const daysOffCount = 5 - daysUsed.length; // Assuming 5 day standard week for "days off" metric (Sat-Wed or Sun-Thu context?)
-    // Actually just use daysUsed.length
-
     if (daysUsed.length <= 3) {
         score += 20;
     } else if (daysUsed.length <= 4) {
@@ -616,7 +585,7 @@ function calculateHealthAndFlags(choices: CourseChoice[], daysUsed: DayOfWeek[])
 
     // 5. Total Gap Penalty
     let totalGapHours = 0;
-    for (const [day, sessions] of sessionsByDay) {
+    for (const sessions of sessionsByDay.values()) {
         if (sessions.length <= 1) continue;
         sessions.sort((a, b) => a.start - b.start);
         for (let i = 1; i < sessions.length; i++) {
@@ -630,14 +599,12 @@ function calculateHealthAndFlags(choices: CourseChoice[], daysUsed: DayOfWeek[])
     // Only positive flags for "Why is this better?"
 
     // Primary: Day Count (Most important)
-    if (daysUsed.length <= 3) {
-        flags.push("3 Days Only");
-    } else if (daysUsed.length <= 4) {
-        flags.push("4 Days Only");
+    if (daysUsed.length <= 4) {
+        flags.push(`${daysUsed.length} ${daysUsed.length === 1 ? 'Day' : 'Days'} Only`);
     }
 
     // Secondary: Time conveniences
-    if (!hasEarlyStart) flags.push("Late Mornings"); // No 8am/9am starts
+    if (!startsBeforeNine) flags.push("Late Mornings"); // Nothing before 9am
     if (!hasLateEnd) flags.push("Early Finish"); // Ends by 5pm
 
     // Tertiary: Schedule density/feel
@@ -681,7 +648,7 @@ export function selectionsToChoices(selections: CourseSelection[]): CourseChoice
         const sections: Section[] = [];
         const c = sel.course;
 
-        if (c.isMTHS && sel.selectedMthsGroup) {
+        if (c.isMTHS) {
             const mthsSections = c.sections.filter(s => s.group === sel.selectedMthsGroup);
             sections.push(...mthsSections);
             return { course: c, sections, mthsGroup: sel.selectedMthsGroup };

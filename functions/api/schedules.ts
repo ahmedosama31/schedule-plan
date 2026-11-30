@@ -1,33 +1,21 @@
+import { DEFAULT_SCHEDULE_NAME } from "../../constants";
+import { jsonResponse } from "../../server/http";
+import { countCourses, MAX_SCHEDULE_NAME_LENGTH, MAX_STUDENT_ID_LENGTH, validateSchedule } from "../../server/validation";
+
 interface Env {
     DB: D1Database;
 }
 
-const DEFAULT_SCHEDULE_NAME = "fall26-27";
 type ScheduleAction = "autosave" | "manual_save" | "delete";
 
-const jsonResponse = (payload: unknown, status = 200) => new Response(JSON.stringify(payload), {
-    status,
-    headers: { "Content-Type": "application/json" },
-});
+const normalizeScheduleName = (name?: unknown) =>
+    (typeof name === "string" && name.trim()) || DEFAULT_SCHEDULE_NAME;
 
-const normalizeScheduleName = (name?: string) => {
-    const trimmed = (name || DEFAULT_SCHEDULE_NAME).trim();
-    return trimmed || DEFAULT_SCHEDULE_NAME;
-};
+const normalizeStudentId = (id?: unknown) => typeof id === "string" ? id.trim() : "";
 
 const normalizeAction = (source?: string): ScheduleAction => {
     if (source === "autosave" || source === "manual_save") return source;
     return "manual_save";
-};
-
-const getCourseCount = (scheduleJson?: string) => {
-    if (!scheduleJson) return 0;
-    try {
-        const parsed = JSON.parse(scheduleJson);
-        return Array.isArray(parsed) ? parsed.length : 0;
-    } catch {
-        return 0;
-    }
 };
 
 const writeActivityLog = async (
@@ -53,53 +41,50 @@ const writeActivityLog = async (
 export const onRequestPost: PagesFunction<Env> = async (context) => {
     const { request, env } = context;
     let body: {
-        student_id?: string;
-        schedule_json?: string;
-        pin?: string;
-        schedule_name?: string;
+        student_id?: unknown;
+        schedule_json?: unknown;
+        schedule_name?: unknown;
         source?: string;
     } = {};
 
     try {
-        body = await request.json();
-        const studentId = (body.student_id || "").trim();
-        const scheduleJson = body.schedule_json;
-        const scheduleName = normalizeScheduleName(body.schedule_name);
-        const action = normalizeAction(body.source);
-        const courseCount = getCourseCount(scheduleJson);
+        body = (await request.json()) || {};
+    } catch {
+        return jsonResponse({ success: false, error: "Invalid JSON body" }, 400);
+    }
 
-        if (!studentId) {
-            await writeActivityLog(env, "unknown", scheduleName, action, "failed", courseCount, "Missing student_id");
-            return jsonResponse({ success: false, error: "Missing student_id" }, 400);
-        }
+    const studentId = normalizeStudentId(body.student_id);
+    const scheduleName = normalizeScheduleName(body.schedule_name);
+    const action = normalizeAction(body.source);
+    const courseCount = countCourses(body.schedule_json);
+    const log = (status: "success" | "failed", errorMessage?: string) => writeActivityLog(
+        env,
+        studentId.slice(0, MAX_STUDENT_ID_LENGTH) || "unknown",
+        scheduleName.slice(0, MAX_SCHEDULE_NAME_LENGTH),
+        action, status, courseCount, errorMessage
+    );
 
-        if (typeof scheduleJson !== "string") {
-            await writeActivityLog(env, studentId, scheduleName, action, "failed", 0, "Missing schedule_json");
-            return jsonResponse({ success: false, error: "Missing schedule_json" }, 400);
-        }
+    const invalid = validateSchedule(studentId, scheduleName, body.schedule_json);
+    if (invalid) {
+        await log("failed", invalid);
+        return jsonResponse({ success: false, error: invalid }, 400);
+    }
 
-        try {
-            JSON.parse(scheduleJson);
-        } catch {
-            await writeActivityLog(env, studentId, scheduleName, action, "failed", 0, "Invalid schedule_json");
-            return jsonResponse({ success: false, error: "Invalid schedule_json" }, 400);
-        }
-
-        // Efficiently Upsert (Insert or Update) using ON CONFLICT provided by SQLite/D1
+    try {
         // We set pin to NULL as the feature is currently disabled
         const { success } = await env.DB.prepare(
-            `INSERT INTO schedules (student_id, schedule_json, pin, schedule_name, updated_at) 
+            `INSERT INTO schedules (student_id, schedule_json, pin, schedule_name, updated_at)
              VALUES (?, ?, NULL, ?, unixepoch())
-             ON CONFLICT(student_id, schedule_name) DO UPDATE SET 
+             ON CONFLICT(student_id, schedule_name) DO UPDATE SET
                 schedule_json = excluded.schedule_json,
-                pin = NULL, 
+                pin = NULL,
                 updated_at = unixepoch()`
         )
-            .bind(studentId, scheduleJson, scheduleName)
+            .bind(studentId, body.schedule_json as string, scheduleName)
             .run();
 
         if (!success) {
-            await writeActivityLog(env, studentId, scheduleName, action, "failed", courseCount, "Failed to save schedule");
+            await log("failed", "Failed to save schedule");
             return jsonResponse({ success: false, error: "Failed to save schedule" }, 500);
         }
 
@@ -107,22 +92,19 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
             "SELECT updated_at FROM schedules WHERE student_id = ? AND schedule_name = ?"
         ).bind(studentId, scheduleName).first<{ updated_at: number }>();
 
-        await writeActivityLog(env, studentId, scheduleName, action, "success", courseCount);
+        await log("success");
 
         return jsonResponse({ success: true, schedule_name: scheduleName, updated_at: updated?.updated_at || null });
     } catch (e) {
-        const studentId = body.student_id?.trim() || "unknown";
-        const scheduleName = normalizeScheduleName(body.schedule_name);
-        const action = normalizeAction(body.source);
-        await writeActivityLog(env, studentId, scheduleName, action, "failed", getCourseCount(body.schedule_json), String(e));
-        return jsonResponse({ success: false, error: String(e) }, 500);
+        await log("failed", String(e));
+        return jsonResponse({ success: false, error: "Failed to save schedule" }, 500);
     }
 };
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
     const { request, env } = context;
     const url = new URL(request.url);
-    const studentId = url.searchParams.get("student_id");
+    const studentId = normalizeStudentId(url.searchParams.get("student_id"));
     const scheduleName = normalizeScheduleName(url.searchParams.get("schedule_name") || undefined);
     const listAll = url.searchParams.get("list_all") === "true";
 
@@ -184,7 +166,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 export const onRequestDelete: PagesFunction<Env> = async (context) => {
     const { request, env } = context;
     const url = new URL(request.url);
-    const studentId = (url.searchParams.get("student_id") || "").trim();
+    const studentId = normalizeStudentId(url.searchParams.get("student_id"));
     const scheduleName = normalizeScheduleName(url.searchParams.get("schedule_name") || undefined);
 
     if (!studentId) {
@@ -201,6 +183,6 @@ export const onRequestDelete: PagesFunction<Env> = async (context) => {
         return jsonResponse({ success, schedule_name: scheduleName });
     } catch (e) {
         await writeActivityLog(env, studentId, scheduleName, "delete", "failed", 0, String(e));
-        return jsonResponse({ success: false, error: String(e) }, 500);
+        return jsonResponse({ success: false, error: "Failed to delete schedule" }, 500);
     }
 };

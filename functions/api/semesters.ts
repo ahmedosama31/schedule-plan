@@ -1,3 +1,6 @@
+import { ACTIVE_SEMESTER_ID } from "../../constants";
+import { jsonResponse } from "../../server/http";
+
 interface Env {
     DB: D1Database;
 }
@@ -9,11 +12,12 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         "SELECT active_semester_id FROM semester_settings WHERE id = 1"
     ).first<{ active_semester_id: string }>();
 
+    // One row per semester, taken from its newest revision.
     const latest = await env.DB.prepare(
-        `SELECT semester_id, semester_label, MAX(revision) AS latest_revision, MAX(updated_at) AS updated_at
-         FROM course_data
-         GROUP BY semester_id, semester_label
-         ORDER BY updated_at DESC`
+        `SELECT semester_id, semester_label, revision AS latest_revision, updated_at
+         FROM course_data AS current
+         WHERE revision = (SELECT MAX(revision) FROM course_data WHERE semester_id = current.semester_id)
+         ORDER BY updated_at DESC, id DESC`
     ).all();
 
     let revisions: unknown[] | undefined;
@@ -26,9 +30,9 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
         revisions = result.results;
     }
 
-    return new Response(JSON.stringify({
-        active_semester_id: active?.active_semester_id || "fall-2026-27",
+    return jsonResponse({
+        active_semester_id: active?.active_semester_id || ACTIVE_SEMESTER_ID,
         semesters: latest.results,
         ...(revisions ? { revisions } : {}),
-    }), { headers: { "Content-Type": "application/json" } });
+    });
 };

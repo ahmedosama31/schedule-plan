@@ -1,3 +1,6 @@
+import { jsonResponse } from '../../server/http';
+import { countCourses, validateSchedule } from '../../server/validation';
+
 type MatchedScheduleInput = {
     student_id: string;
     source_schedule_name?: string | null;
@@ -9,33 +12,24 @@ type MatchedSchedulesBody = {
     schedules?: MatchedScheduleInput[];
 };
 
-const jsonResponse = (payload: unknown, status = 200) => new Response(JSON.stringify(payload), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-});
-
-function validateSchedule(input: MatchedScheduleInput, index: number): string | null {
-    if (!input || typeof input !== 'object') return `Schedule ${index + 1} is invalid`;
-    if (!input.student_id?.trim()) return `Schedule ${index + 1} is missing student_id`;
-    if (!input.target_schedule_name?.trim()) return `Schedule ${index + 1} is missing target_schedule_name`;
-    if (input.source_schedule_name?.trim() === input.target_schedule_name.trim()) {
-        return `Schedule ${index + 1} must be saved as a new matched copy`;
+function validateMatched(input: MatchedScheduleInput, index: number): string | null {
+    const label = `Schedule ${index + 1}`;
+    if (!input || typeof input !== 'object') return `${label} is invalid`;
+    if (typeof input.student_id !== 'string') return `${label} is missing student_id`;
+    if (typeof input.target_schedule_name !== 'string' || !input.target_schedule_name.trim()) {
+        return `${label} is missing target_schedule_name`;
     }
-    if (typeof input.schedule_json !== 'string') return `Schedule ${index + 1} is missing schedule_json`;
-    try {
-        const parsed = JSON.parse(input.schedule_json);
-        if (!Array.isArray(parsed)) return `Schedule ${index + 1} must contain a schedule array`;
-    } catch {
-        return `Schedule ${index + 1} contains invalid schedule_json`;
-    }
-    return null;
+    const source = typeof input.source_schedule_name === 'string' ? input.source_schedule_name.trim() : '';
+    if (source === input.target_schedule_name.trim()) return `${label} must be saved as a new matched copy`;
+    const invalid = validateSchedule(input.student_id.trim(), input.target_schedule_name.trim(), input.schedule_json);
+    return invalid && `${label}: ${invalid}`;
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     let schedules: MatchedScheduleInput[] = [];
     try {
         const body = await request.json() as MatchedSchedulesBody;
-        schedules = body.schedules || [];
+        schedules = Array.isArray(body?.schedules) ? body.schedules : [];
     } catch {
         return jsonResponse({ success: false, error: 'Invalid JSON body' }, 400);
     }
@@ -44,7 +38,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         return jsonResponse({ success: false, error: 'Exactly two schedules are required' }, 400);
     }
 
-    const validationError = schedules.map(validateSchedule).find(Boolean);
+    const validationError = schedules.map(validateMatched).find(Boolean);
     if (validationError) return jsonResponse({ success: false, error: validationError }, 400);
 
     const normalized = schedules.map(schedule => ({
@@ -78,7 +72,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
             ...normalized.map(schedule => env.DB.prepare(activitySql).bind(
                 schedule.student_id,
                 schedule.target_schedule_name,
-                (JSON.parse(schedule.schedule_json) as unknown[]).length,
+                countCourses(schedule.schedule_json),
             )),
             ...normalized.map(schedule => env.DB.prepare(
                 'SELECT updated_at FROM schedules WHERE student_id = ? AND schedule_name = ?',
@@ -104,7 +98,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
             ).bind(
                 schedule.student_id,
                 schedule.target_schedule_name,
-                (JSON.parse(schedule.schedule_json) as unknown[]).length,
+                countCourses(schedule.schedule_json),
                 message,
             )));
         } catch (logError) {

@@ -1,39 +1,14 @@
 import React from 'react';
 import { X } from 'lucide-react';
-import { CourseSelection, DayOfWeek, SectionType } from '../types';
+import { CourseSelection } from '../types';
+import { selectionsToChoices } from '../optimizer';
+import { FIRST_GRID_HOUR, getCourseColor, GRID_HOURS as HOURS, tileEvents, WEEK_DAYS as DAYS } from '../lib/scheduleDisplay';
 
 interface Props {
     isOpen: boolean;
     onClose: () => void;
     scheduleData: CourseSelection[];
 }
-
-const HOURS = Array.from({ length: 13 }, (_, i) => i + 8); // 8 AM to 8 PM
-const DAYS = [DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday];
-
-const formatTime = (decimal: number) => {
-    let h = Math.floor(decimal);
-    const m = Math.round((decimal - h) * 60);
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    h = h % 12 || 12;
-    return `${h}:${m.toString().padStart(2, '0')} ${ampm}`;
-};
-
-const getColorForCourse = (code: string) => {
-    const colors = [
-        'bg-blue-100 border-blue-500 text-blue-800',
-        'bg-emerald-100 border-emerald-500 text-emerald-800',
-        'bg-purple-100 border-purple-500 text-purple-800',
-        'bg-amber-100 border-amber-500 text-amber-800',
-        'bg-rose-100 border-rose-500 text-rose-800',
-        'bg-indigo-100 border-indigo-500 text-indigo-800',
-    ];
-    let hash = 0;
-    for (let i = 0; i < code.length; i++) {
-        hash = code.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return colors[Math.abs(hash) % colors.length];
-};
 
 const ScheduleViewerModal: React.FC<Props> = ({ isOpen, onClose, scheduleData }) => {
     if (!isOpen) return null;
@@ -43,35 +18,16 @@ const ScheduleViewerModal: React.FC<Props> = ({ isOpen, onClose, scheduleData })
     );
 
     // Flatten schedule data into renderable items
-    const items: any[] = [];
-    for (const selection of scheduleData) {
-        const { course } = selection;
-        let sectionsToRender: any[] = [];
-
-        if (course.isMTHS && selection.selectedMthsGroup) {
-            sectionsToRender = course.sections.filter(s => s.group === selection.selectedMthsGroup);
-        } else {
-            if (selection.selectedLectureId) sectionsToRender.push(course.sections.find(s => s.id === selection.selectedLectureId));
-            if (selection.selectedTutorialId) sectionsToRender.push(course.sections.find(s => s.id === selection.selectedTutorialId));
-            if (selection.selectedLabId) sectionsToRender.push(course.sections.find(s => s.id === selection.selectedLabId));
-        }
-
-        sectionsToRender = sectionsToRender.filter(Boolean);
-
-        for (const section of sectionsToRender) {
-            for (const session of section.sessions) {
-                items.push({
-                    name: course.code,
-                    courseName: course.name,
-                    type: section.type,
-                    day: session.day,
-                    start: session.startHour,
-                    end: session.endHour,
-                    color: getColorForCourse(course.code)
-                });
-            }
-        }
-    }
+    const items = selectionsToChoices(scheduleData).flatMap(({ course, sections }) =>
+        sections.flatMap(section => section.sessions.map(session => ({
+            name: course.code,
+            courseName: course.name,
+            type: section.type,
+            day: session.day,
+            start: session.startHour,
+            end: session.endHour,
+            color: getCourseColor(course.code)
+        }))));
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
@@ -118,8 +74,8 @@ const ScheduleViewerModal: React.FC<Props> = ({ isOpen, onClose, scheduleData })
                                     ))}
 
                                     {/* Render events */}
-                                    {items.filter(item => item.day === day).map((item, idx) => {
-                                        const top = (item.start - 8) * 48;
+                                    {tileEvents(items.filter(item => item.day === day)).map((item, idx) => {
+                                        const top = (item.start - FIRST_GRID_HOUR) * 48;
                                         const height = (item.end - item.start) * 48;
 
                                         return (
@@ -130,8 +86,8 @@ const ScheduleViewerModal: React.FC<Props> = ({ isOpen, onClose, scheduleData })
                                                 style={{
                                                     top: `${top}px`,
                                                     height: `${height}px`,
-                                                    left: '2px',
-                                                    right: '2px'
+                                                    left: `calc(${(item.column / item.totalColumns) * 100}% + 2px)`,
+                                                    width: `calc(${100 / item.totalColumns}% - 4px)`
                                                 }}
                                             >
                                                 <div className="font-bold truncate">{item.name}</div>
@@ -152,7 +108,7 @@ const ScheduleViewerModal: React.FC<Props> = ({ isOpen, onClose, scheduleData })
                         <div className="grid gap-2 sm:grid-cols-2">
                             {courses.map(course => (
                                 <div key={course.code} className="flex min-w-0 items-start gap-2 text-sm">
-                                    <span className={`mt-1 h-3 w-3 shrink-0 rounded-sm border-l-2 ${getColorForCourse(course.code)}`} />
+                                    <span className={`mt-1 h-3 w-3 shrink-0 rounded-sm border-l-2 ${getCourseColor(course.code)}`} />
                                     <span className="font-semibold text-slate-800 dark:text-slate-100">{course.code}</span>
                                     <span className="min-w-0 text-slate-600 dark:text-slate-300">{course.name}</span>
                                 </div>

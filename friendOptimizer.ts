@@ -1,7 +1,8 @@
 import { SchedulePreferences } from './preferences';
 import { CourseSelection, Section, SectionType } from './types';
 import {
-    compareScheduleOptions,
+    CourseChoice,
+    createScheduleComparator,
     enumerateScheduleOptions,
     ScheduleOption,
     scheduleOptionSignature,
@@ -59,9 +60,9 @@ function matchKey(courseCode: string, section: Section): string {
     return `${courseCode}|${section.type}|${section.id}`;
 }
 
-function getMatchSections(option: ScheduleOption, commonCodes: Set<string>): MatchedSection[] {
+function getMatchSections(choices: CourseChoice[], commonCodes: Set<string>): MatchedSection[] {
     const sections: MatchedSection[] = [];
-    for (const choice of option.choices) {
+    for (const choice of choices) {
         if (!commonCodes.has(choice.course.code)) continue;
         for (const section of choice.sections) {
             if (section.type !== SectionType.Lecture && section.type !== SectionType.Tutorial) continue;
@@ -75,30 +76,34 @@ function getMatchSections(option: ScheduleOption, commonCodes: Set<string>): Mat
     return sections.sort((a, b) => matchKey(a.courseCode, a.section).localeCompare(matchKey(b.courseCode, b.section)));
 }
 
-function createCandidatePool(options: ScheduleOption[], commonCodes: Set<string>): CandidateInfo[] {
-    const sorted = [...options].sort(compareScheduleOptions);
+function matchSignature(choices: CourseChoice[], commonCodes: Set<string>): string {
+    return getMatchSections(choices, commonCodes)
+        .map(item => matchKey(item.courseCode, item.section))
+        .join('||');
+}
+
+/** Searches one student's schedules, keeping the best ones plus one per shared-section combination. */
+function createCandidatePool(student: FriendStudentInput, commonCodes: Set<string>) {
+    const search = enumerateScheduleOptions(
+        student.selections.map(selection => selection.course),
+        student.preferences,
+        student.selections,
+        { representativeKey: choices => matchSignature(choices, commonCodes) },
+    );
+    const compare = createScheduleComparator(student.preferences);
     const selected = new Map<string, ScheduleOption>();
 
-    for (const option of sorted.slice(0, MAX_INDIVIDUAL_CANDIDATES)) {
+    for (const option of search.options.slice(0, MAX_INDIVIDUAL_CANDIDATES)) {
+        selected.set(scheduleOptionSignature(option), option);
+    }
+    for (const option of search.representatives.slice(0, MAX_SIGNATURE_CANDIDATES)) {
         selected.set(scheduleOptionSignature(option), option);
     }
 
-    const bestByMatchSignature = new Map<string, ScheduleOption>();
-    for (const option of sorted) {
-        const signature = getMatchSections(option, commonCodes)
-            .map(item => matchKey(item.courseCode, item.section))
-            .join('||');
-        if (!bestByMatchSignature.has(signature)) bestByMatchSignature.set(signature, option);
-    }
-
-    for (const option of Array.from(bestByMatchSignature.values()).slice(0, MAX_SIGNATURE_CANDIDATES)) {
-        selected.set(scheduleOptionSignature(option), option);
-    }
-
-    const pool = Array.from(selected.values()).sort(compareScheduleOptions);
+    const pool = Array.from(selected.values()).sort(compare);
     const denominator = Math.max(1, pool.length - 1);
-    return pool.map((option, index) => {
-        const matchKeys = getMatchSections(option, commonCodes).map(item => matchKey(item.courseCode, item.section));
+    const candidates: CandidateInfo[] = pool.map((option, index) => {
+        const matchKeys = getMatchSections(option.choices, commonCodes).map(item => matchKey(item.courseCode, item.section));
         return {
             option,
             matchKeys,
@@ -106,6 +111,7 @@ function createCandidatePool(options: ScheduleOption[], commonCodes: Set<string>
             quality: pool.length === 1 ? 1 : 1 - index / denominator,
         };
     });
+    return { search, candidates };
 }
 
 function getMatchableCount(student1: CourseSelection[], student2: CourseSelection[]): number {
@@ -124,13 +130,17 @@ function getMatchableCount(student1: CourseSelection[], student2: CourseSelectio
     return count;
 }
 
-function comparePairQuality(a: FriendScheduleOption, b: FriendScheduleOption): number {
+type GapPreference = [boolean, boolean];
+
+function comparePairQuality(a: FriendScheduleOption, b: FriendScheduleOption, useGaps: GapPreference): number {
     const aDays = a.student1.dayCount + a.student2.dayCount;
     const bDays = b.student1.dayCount + b.student2.dayCount;
     if (aDays !== bDays) return aDays - bDays;
 
-    const aGaps = a.student1.gapScore + a.student2.gapScore;
-    const bGaps = b.student1.gapScore + b.student2.gapScore;
+    const gaps = (pair: FriendScheduleOption) =>
+        (useGaps[0] ? pair.student1.gapScore : 0) + (useGaps[1] ? pair.student2.gapScore : 0);
+    const aGaps = gaps(a);
+    const bGaps = gaps(b);
     if (aGaps !== bGaps) return aGaps - bGaps;
 
     const aHealth = a.student1.healthScore + a.student2.healthScore;
@@ -142,12 +152,12 @@ function comparePairQuality(a: FriendScheduleOption, b: FriendScheduleOption): n
     return aSignature.localeCompare(bSignature);
 }
 
-function compareFriendOptions(mode: FriendOptimizationMode, a: FriendScheduleOption, b: FriendScheduleOption): number {
+function compareFriendOptions(mode: FriendOptimizationMode, useGaps: GapPreference, a: FriendScheduleOption, b: FriendScheduleOption): number {
     if (mode === 'balanced' && a.balancedScore !== b.balancedScore) {
         return b.balancedScore - a.balancedScore;
     }
     if (a.matchCount !== b.matchCount) return b.matchCount - a.matchCount;
-    return comparePairQuality(a, b);
+    return comparePairQuality(a, b, useGaps);
 }
 
 export function optimizeFriendSchedules(
@@ -173,19 +183,12 @@ export function optimizeFriendSchedules(
     const codes1 = new Set(student1.selections.map(selection => selection.course.code));
     const commonCodes = new Set(student2.selections.map(selection => selection.course.code).filter(code => codes1.has(code)));
 
-    const search1 = enumerateScheduleOptions(
-        student1.selections.map(selection => selection.course),
-        student1.preferences,
-        student1.selections,
-    );
-    const search2 = enumerateScheduleOptions(
-        student2.selections.map(selection => selection.course),
-        student2.preferences,
-        student2.selections,
-    );
-
-    const pool1 = createCandidatePool(search1.options, commonCodes);
-    const pool2 = createCandidatePool(search2.options, commonCodes);
+    const { search: search1, candidates: pool1 } = createCandidatePool(student1, commonCodes);
+    const { search: search2, candidates: pool2 } = createCandidatePool(student2, commonCodes);
+    const useGaps: GapPreference = [
+        student1.preferences.preferConsecutive !== false,
+        student2.preferences.preferConsecutive !== false,
+    ];
     const matchableCount = getMatchableCount(student1.selections, student2.selections);
     const best: FriendScheduleOption[] = [];
     let pairsCompared = 0;
@@ -212,15 +215,17 @@ export function optimizeFriendSchedules(
                 balancedScore: 0.5 * matchRatio + 0.5 * pairQuality,
             };
 
+            // Most pairs cannot displace the current worst result, so skip re-sorting for them.
+            if (best.length >= topN && compareFriendOptions(mode, useGaps, option, best[best.length - 1]) >= 0) continue;
             best.push(option);
-            best.sort((a, b) => compareFriendOptions(mode, a, b));
+            best.sort((a, b) => compareFriendOptions(mode, useGaps, a, b));
             if (best.length > topN) best.pop();
         }
     }
 
     for (const option of best) {
-        const student2Keys = new Set(getMatchSections(option.student2, commonCodes).map(item => matchKey(item.courseCode, item.section)));
-        option.matchedSections = getMatchSections(option.student1, commonCodes)
+        const student2Keys = new Set(getMatchSections(option.student2.choices, commonCodes).map(item => matchKey(item.courseCode, item.section)));
+        option.matchedSections = getMatchSections(option.student1.choices, commonCodes)
             .filter(item => student2Keys.has(matchKey(item.courseCode, item.section)));
     }
 

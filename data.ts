@@ -1,29 +1,14 @@
 import { Course } from './types';
-import { ACTIVE_SEMESTER_ID, SEMESTERS } from './constants';
-import fall202627 from './data/semesters/fall-2026-27.json';
-import summer2026 from './data/semesters/summer-2026.json';
+import { ACTIVE_SEMESTER_ID } from './constants';
 
-export interface SemesterCatalog {
-  id: string;
-  label: string;
-  courses: Course[];
-}
+// Offline fallbacks for when the API is unavailable. Each catalog is large, so it is only
+// downloaded when needed. Add new semesters here without removing older ones.
+const CATALOG_LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
+  'fall-2026-27': () => import('./data/semesters/fall-2026-27.json'),
+  'summer-2026': () => import('./data/semesters/summer-2026.json'),
+};
 
-export const SEMESTER_CATALOGS: SemesterCatalog[] = [
-  {
-    id: SEMESTERS[0].id,
-    label: SEMESTERS[0].label,
-    courses: fall202627 as Course[],
-  },
-  {
-    id: SEMESTERS[1].id,
-    label: SEMESTERS[1].label,
-    courses: summer2026 as Course[],
-  },
-];
-
-export const COURSES_BY_SEMESTER = Object.fromEntries(
-  SEMESTER_CATALOGS.map(semester => [semester.id, semester.courses]),
-) as Record<string, Course[]>;
-
-export const COURSES: Course[] = COURSES_BY_SEMESTER[ACTIVE_SEMESTER_ID];
+export const loadFallbackCatalog = async (semesterId: string = ACTIVE_SEMESTER_ID): Promise<Course[]> => {
+  const load = CATALOG_LOADERS[semesterId] || CATALOG_LOADERS[ACTIVE_SEMESTER_ID];
+  return (await load()).default as Course[];
+};

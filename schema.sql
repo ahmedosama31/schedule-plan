@@ -1,3 +1,5 @@
+-- For NEW, EMPTY databases only: this drops every table, including saved schedules and
+-- catalog history. Change an existing database with the files in migrations/.
 DROP TABLE IF EXISTS schedules;
 DROP TABLE IF EXISTS course_data;
 DROP TABLE IF EXISTS semester_settings;
