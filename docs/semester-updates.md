@@ -43,6 +43,28 @@ python scripts/build_semester_catalog.py `
   --semester-label "<Semester label>"
 ```
 
+## CMP timetable export and GENS/MTHS PDF
+
+Before the portal export exists, a catalog can be built from the "Master
+Schedule" .xlsx exported by the CMP timetable site and the GENS/MTHS hour-table
+PDF (needs `pdftotext` on PATH). Only credit-hour (`S/C` = `C`) rows are taken
+from the CMP export, and `--names-from` supplies full course names:
+
+```powershell
+python scripts/build_semester_catalog.py `
+  --pdf <gens-mths.pdf> `
+  --cmp-timetable <master-schedule.xlsx> `
+  --names-from data/semesters/summer-2026.json `
+  --names-from data/semesters/fall-2026-27.json `
+  --output data/semesters/<semester-id>.json `
+  --metadata data/semesters/<semester-id>.meta.json `
+  --semester-id <semester-id> `
+  --semester-label "<Semester label>"
+```
+
+Check `relabelledSections` in the metadata: it lists rows that shared a section
+label and were kept as separate sections.
+
 ## Validate and publish
 
 ```powershell

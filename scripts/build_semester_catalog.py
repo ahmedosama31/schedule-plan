@@ -1,8 +1,9 @@
 """Build a versioned semester catalog from the university's mixed source formats.
 
 This is an ingestion tool, not part of the web application's runtime. It accepts
-the portal TSV export, a faculty PDF table, and the curated schedule workbook,
-then writes deterministic JSON that can be reviewed and committed.
+the portal TSV export, faculty PDF tables, the curated schedule workbook, and the
+CMP department timetable export, then writes deterministic JSON that can be
+reviewed and committed.
 """
 
 from __future__ import annotations
@@ -11,6 +12,10 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
+import zipfile
+import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -136,7 +141,63 @@ def portal_rows(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def block_times(begin: str, end: str) -> dict[str, Any]:
+    """Convert whole-hour block boundaries (9-11) to class times (09:00-10:50)."""
+    return time_payload(f"{int(begin)}:00", f"{int(end)}:00", rounded_end=True)
+
+
+# "Code Name DayName BeginTime EndTime SessionType GROUP" tables (GENS/MTHS).
+HOUR_TABLE_HEADER = re.compile(r"Code\s+Name\s+DayName\s+BeginTime\s+EndTime\s+SessionType\s*GROUP")
+HOUR_TABLE_ROW = re.compile(
+    r"^([A-Z]{4}\d{3})\s+(.+?)\s+(" + "|".join(sorted(DAYS)) + r")\s+"
+    r"(\d{1,2})\s+(\d{1,2})\s+(Lecture|Tutorial|Laboratory|Lab)\s+(\d+)$"
+)
+
+
+def hour_table_rows(text: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    pending = ""
+    for line_number, line in enumerate(text.splitlines(), 1):
+        line = line.strip()
+        if re.match(r"^[A-Z]{4}\d{3}\b", line):
+            if pending:
+                raise ValueError(f"Unreadable PDF row: {pending!r}")
+            pending = line
+        elif pending:
+            # Long course names push the rest of the row onto the next line.
+            pending = f"{pending} {line}"
+        else:
+            continue
+        match = HOUR_TABLE_ROW.match(pending)
+        if not match:
+            continue
+        code, name, day, begin, end, kind, group = match.groups()
+        rows.append({
+            "code": code,
+            "name": name,
+            "group": group,
+            "type": normalize_type(kind),
+            "day": day,
+            "source": "faculty-pdf",
+            "sourceRow": line_number,
+            **block_times(begin, end),
+        })
+        pending = ""
+    if pending:
+        raise ValueError(f"Unreadable PDF row: {pending!r}")
+    return rows
+
+
 def pdf_rows(path: Path) -> list[dict[str, Any]]:
+    if shutil.which("pdftotext"):
+        text = subprocess.run(
+            ["pdftotext", "-raw", "-enc", "UTF-8", str(path), "-"],
+            check=True, capture_output=True, encoding="utf-8",
+        ).stdout
+        if HOUR_TABLE_HEADER.search(text):
+            # The title is printed after the table, so stop before it.
+            body = [line for line in text.splitlines() if "_Courses" not in line]
+            return hour_table_rows("\n".join(body))
     try:
         import pdfplumber
     except ImportError as exc:
@@ -214,6 +275,98 @@ def workbook_rows(path: Path) -> list[dict[str, Any]]:
     if unknown_names:
         raise ValueError(f"Workbook contains unmapped course titles: {sorted(unknown_names)}")
     return rows
+
+
+SHEET_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+
+
+def first_sheet_records(path: Path) -> list[dict[str, str]]:
+    """Read the first sheet of an .xlsx file as header-keyed rows (stdlib only)."""
+    with zipfile.ZipFile(path) as archive:
+        shared: list[str] = []
+        if "xl/sharedStrings.xml" in archive.namelist():
+            shared = [
+                "".join(node.text or "" for node in item.iter(f"{SHEET_NS}t"))
+                for item in ET.fromstring(archive.read("xl/sharedStrings.xml"))
+            ]
+        sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+
+    table: list[dict[str, str]] = []
+    for row in sheet.iter(f"{SHEET_NS}row"):
+        cells: dict[str, str] = {}
+        for cell in row.findall(f"{SHEET_NS}c"):
+            column = re.match(r"[A-Z]+", cell.get("r", "")).group()
+            value = cell.find(f"{SHEET_NS}v")
+            if cell.get("t") == "inlineStr":
+                cells[column] = "".join(node.text or "" for node in cell.iter(f"{SHEET_NS}t"))
+            elif value is not None and value.text is not None:
+                cells[column] = shared[int(value.text)] if cell.get("t") == "s" else value.text
+        table.append(cells)
+    header = table[0]
+    return [{title: cells.get(column, "").strip() for column, title in header.items()} for cells in table[1:]]
+
+
+def known_course_names(catalog_paths: list[Path]) -> dict[str, str]:
+    """Official names from earlier catalogs; later paths win."""
+    names: dict[str, str] = {}
+    for path in catalog_paths:
+        for course in json.loads(path.read_text(encoding="utf-8")):
+            names[course["code"]] = course["name"]
+    return names
+
+
+def cmp_timetable_rows(path: Path, names: dict[str, str]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Parse the CMP timetable export, keeping credit-hour ("C") rows only.
+
+    The department abbreviates course names, so earlier catalogs supply them.
+    """
+    records = first_sheet_records(path)
+    required = {"Course Name", "Course Code", "Lec/Tut", "Day", "From", "To", "room", "S/C"}
+    if not records or not required <= records[0].keys():
+        raise ValueError(f"CMP timetable is missing columns: {sorted(required)}")
+
+    rows: list[dict[str, Any]] = []
+    for row_number, record in enumerate(records, 2):
+        if record["S/C"] != "C":
+            continue
+        label = re.fullmatch(r"([LT])(\d*)", record["Lec/Tut"])
+        if not label or record["Day"] not in DAYS:
+            raise ValueError(f"CMP timetable row {row_number} has an unexpected section or day")
+        code = record["Course Code"]
+        session = block_times(record["From"], record["To"])
+        if record["room"]:
+            session["location"] = record["room"]
+        rows.append({
+            "code": code,
+            "name": names.get(code, record["Course Name"]),
+            "group": label.group(2) or "1",
+            "type": "Lecture" if label.group(1) == "L" else "Tutorial",
+            "day": record["Day"],
+            "source": "cmp-timetable",
+            "sourceRow": row_number,
+            **session,
+        })
+
+    # Two rows with one label are two alternative sections, not one section that
+    # meets twice. Give the later one the next free number and report it.
+    relabelled: list[str] = []
+    used: set[tuple[str, str, str]] = set()
+    labels = {(row["code"], row["type"], row["group"]) for row in rows}
+    for row in rows:
+        key = (row["code"], row["type"], row["group"])
+        if key in used:
+            number = 1
+            while (row["code"], row["type"], str(number)) in labels:
+                number += 1
+            relabelled.append(
+                f"{row['code']} {row['type']} {row['group']} on {row['day']} "
+                f"{row['startString']} (source row {row['sourceRow']}) listed as {row['type']} {number}"
+            )
+            row["group"] = str(number)
+            key = (row["code"], row["type"], row["group"])
+            labels.add(key)
+        used.add(key)
+    return rows, relabelled
 
 
 def meeting_key(row: dict[str, Any], include_type: bool = True) -> tuple[Any, ...]:
@@ -308,9 +461,12 @@ def build_courses(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--portal", required=True, type=Path)
+    parser.add_argument("--portal", type=Path)
     parser.add_argument("--pdf", type=Path)
     parser.add_argument("--workbook", type=Path)
+    parser.add_argument("--cmp-timetable", type=Path)
+    parser.add_argument("--names-from", type=Path, action="append", default=[],
+                        help="earlier catalog JSON that supplies full course names (repeatable)")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--metadata", required=True, type=Path)
     parser.add_argument("--semester-id", required=True)
@@ -318,15 +474,24 @@ def main() -> None:
     parser.add_argument("--imported-at", default=datetime.now(timezone.utc).isoformat())
     args = parser.parse_args()
 
-    parsed_portal = portal_rows(args.portal)
-    parsed_pdf = pdf_rows(args.pdf) if args.pdf else []
-    parsed_workbook = workbook_rows(args.workbook) if args.workbook else []
-    source_rows = [parsed_portal]
+    if not (args.portal or args.pdf or args.workbook or args.cmp_timetable):
+        parser.error("supply at least one source file")
+
+    parsed: list[tuple[Path, list[dict[str, Any]]]] = []
+    relabelled: list[str] = []
+    if args.portal:
+        parsed.append((args.portal, portal_rows(args.portal)))
     if args.pdf:
-        source_rows.append(parsed_pdf)
+        parsed.append((args.pdf, pdf_rows(args.pdf)))
     if args.workbook:
-        source_rows.append(parsed_workbook)
-    merged, merge_stats = merge_rows(source_rows)
+        parsed.append((args.workbook, workbook_rows(args.workbook)))
+    if args.cmp_timetable:
+        timetable, relabelled = cmp_timetable_rows(args.cmp_timetable, known_course_names(args.names_from))
+        parsed.append((args.cmp_timetable, timetable))
+    for path, rows in parsed:
+        if not rows:
+            raise ValueError(f"No course rows found in {path.name}")
+    merged, merge_stats = merge_rows([rows for _, rows in parsed])
     courses = build_courses(merged)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -341,15 +506,15 @@ def main() -> None:
         "sectionCount": sum(len(course["sections"]) for course in courses),
         "sessionCount": sum(len(section["sessions"]) for course in courses for section in course["sections"]),
         "sources": [
-            {"name": args.portal.name, "sha256": sha256(args.portal), "parsedRows": len(parsed_portal)},
-            *([{"name": args.pdf.name, "sha256": sha256(args.pdf), "parsedRows": len(parsed_pdf)}] if args.pdf else []),
-            *([{"name": args.workbook.name, "sha256": sha256(args.workbook), "parsedRows": len(parsed_workbook)}] if args.workbook else []),
+            {"name": path.name, "sha256": sha256(path), "parsedRows": len(rows)}
+            for path, rows in parsed
         ],
         "mergeStats": dict(sorted(merge_stats.items())),
         "courseCodeReferences": [
             "https://eng.cu.edu.eg/wp-content/uploads/credituser/2015/CUFE_STEP_2023BYLAWS_CCE_V1-R-op.pdf",
             "https://eng.cu.edu.eg/wp-content/uploads/credituser/2015/FA25-ADM_AN_009-final-fall-205-v_5.pdf",
         ] if args.workbook else [],
+        **({"relabelledSections": relabelled} if relabelled else {}),
     }
     args.metadata.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
@@ -357,6 +522,7 @@ def main() -> None:
         "sections": metadata["sectionCount"],
         "sessions": metadata["sessionCount"],
         "mergeStats": metadata["mergeStats"],
+        "relabelledSections": relabelled,
     }, indent=2))
 
 

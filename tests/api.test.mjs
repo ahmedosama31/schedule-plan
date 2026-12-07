@@ -24,7 +24,7 @@ test("a schedule saves, loads, lists, and deletes", async () => {
   assert.equal((await save(env, { student_id: " 42 ", schedule_json: picks })).status, 200);
   const loaded = await call(schedules.onRequestGet, env, "/api/schedules?student_id=%2042%20");
   assert.equal(loaded.body.schedule_json, picks);
-  assert.equal(loaded.body.schedule_name, "fall26-27");
+  assert.equal(loaded.body.schedule_name, "spring27");
   const listed = await call(schedules.onRequestGet, env, "/api/schedules?student_id=42&list_all=true");
   assert.equal(listed.body.schedules.length, 1);
   await call(schedules.onRequestDelete, env, "/api/schedules?student_id=42", { method: "DELETE" });

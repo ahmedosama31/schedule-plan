@@ -1,0 +1,2725 @@
+[
+  {
+    "code": "CCES280",
+    "name": "Engineering Seminar",
+    "sections": [
+      {
+        "id": "CCES280-lec-1",
+        "legacyIds": [
+          "CCES280-Lecture-1-Sunday-8:00-8:50"
+        ],
+        "courseCode": "CCES280",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 8.0,
+            "endHour": 8.833333333333334,
+            "startString": "08:00",
+            "endString": "08:50",
+            "location": "blue room"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS101",
+    "name": "Logic Design",
+    "sections": [
+      {
+        "id": "CMPS101-lec-1",
+        "legacyIds": [
+          "CMPS101-Lecture-1-Monday-8:00-9:50"
+        ],
+        "courseCode": "CMPS101",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 8.0,
+            "endHour": 9.833333333333334,
+            "startString": "08:00",
+            "endString": "09:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS101-tut-1",
+        "legacyIds": [
+          "CMPS101-Tutorial-1-Monday-16:00-18:50"
+        ],
+        "courseCode": "CMPS101",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3709"
+          }
+        ]
+      },
+      {
+        "id": "CMPS101-tut-2",
+        "legacyIds": [
+          "CMPS101-Tutorial-2-Tuesday-16:00-18:50"
+        ],
+        "courseCode": "CMPS101",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3709"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS102",
+    "name": "Programming Techniques",
+    "sections": [
+      {
+        "id": "CMPS102-lec-1",
+        "legacyIds": [
+          "CMPS102-Lecture-1-Wednesday-9:00-10:50"
+        ],
+        "courseCode": "CMPS102",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS102-lec-2",
+        "legacyIds": [
+          "CMPS102-Lecture-2-Wednesday-11:00-12:50"
+        ],
+        "courseCode": "CMPS102",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS102-lec-3",
+        "legacyIds": [
+          "CMPS102-Lecture-3-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "CMPS102",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3703"
+          }
+        ]
+      },
+      {
+        "id": "CMPS102-tut-1",
+        "legacyIds": [
+          "CMPS102-Tutorial-1-Tuesday-8:00-10:50"
+        ],
+        "courseCode": "CMPS102",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50",
+            "location": "3708"
+          }
+        ]
+      },
+      {
+        "id": "CMPS102-tut-2",
+        "legacyIds": [
+          "CMPS102-Tutorial-2-Tuesday-8:00-10:50"
+        ],
+        "courseCode": "CMPS102",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50",
+            "location": "3201"
+          }
+        ]
+      },
+      {
+        "id": "CMPS102-tut-3",
+        "legacyIds": [
+          "CMPS102-Tutorial-3-Tuesday-14:00-16:50"
+        ],
+        "courseCode": "CMPS102",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 16.833333333333332,
+            "startString": "14:00",
+            "endString": "16:50",
+            "location": "3708"
+          }
+        ]
+      },
+      {
+        "id": "CMPS102-tut-4",
+        "legacyIds": [
+          "CMPS102-Tutorial-4-Tuesday-14:00-16:50"
+        ],
+        "courseCode": "CMPS102",
+        "type": "Tutorial",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 16.833333333333332,
+            "startString": "14:00",
+            "endString": "16:50",
+            "location": "3201"
+          }
+        ]
+      },
+      {
+        "id": "CMPS102-tut-5",
+        "legacyIds": [
+          "CMPS102-Tutorial-5-Tuesday-17:00-19:50"
+        ],
+        "courseCode": "CMPS102",
+        "type": "Tutorial",
+        "group": "5",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 17.0,
+            "endHour": 19.833333333333332,
+            "startString": "17:00",
+            "endString": "19:50",
+            "location": "3706"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS103",
+    "name": "Data Structures and Algorithms",
+    "sections": [
+      {
+        "id": "CMPS103-lec-1",
+        "legacyIds": [
+          "CMPS103-Lecture-1-Monday-9:00-10:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50",
+            "location": "3702"
+          }
+        ]
+      },
+      {
+        "id": "CMPS103-lec-2",
+        "legacyIds": [
+          "CMPS103-Lecture-2-Monday-11:00-12:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50",
+            "location": "3702"
+          }
+        ]
+      },
+      {
+        "id": "CMPS103-lec-3",
+        "legacyIds": [
+          "CMPS103-Lecture-3-Wednesday-9:00-10:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS103-lec-4",
+        "legacyIds": [
+          "CMPS103-Lecture-4-Wednesday-11:00-12:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Lecture",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50",
+            "location": "3702"
+          }
+        ]
+      },
+      {
+        "id": "CMPS103-tut-1",
+        "legacyIds": [
+          "CMPS103-Tutorial-1-Thursday-8:00-10:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50",
+            "location": "3706"
+          }
+        ]
+      },
+      {
+        "id": "CMPS103-tut-2",
+        "legacyIds": [
+          "CMPS103-Tutorial-2-Thursday-8:00-10:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50",
+            "location": "3707"
+          }
+        ]
+      },
+      {
+        "id": "CMPS103-tut-3",
+        "legacyIds": [
+          "CMPS103-Tutorial-3-Thursday-13:00-15:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50",
+            "location": "3706"
+          }
+        ]
+      },
+      {
+        "id": "CMPS103-tut-4",
+        "legacyIds": [
+          "CMPS103-Tutorial-4-Thursday-13:00-15:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Tutorial",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50",
+            "location": "3707"
+          }
+        ]
+      },
+      {
+        "id": "CMPS103-tut-5",
+        "legacyIds": [
+          "CMPS103-Tutorial-5-Thursday-16:00-18:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Tutorial",
+        "group": "5",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3203"
+          }
+        ]
+      },
+      {
+        "id": "CMPS103-tut-6",
+        "legacyIds": [
+          "CMPS103-Tutorial-6-Thursday-16:00-18:50"
+        ],
+        "courseCode": "CMPS103",
+        "type": "Tutorial",
+        "group": "6",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3706"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS118",
+    "name": "Introduction to Logic Design",
+    "sections": [
+      {
+        "id": "CMPS118-lec-1",
+        "legacyIds": [
+          "CMPS118-Lecture-1-Thursday-8:00-9:50"
+        ],
+        "courseCode": "CMPS118",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 8.0,
+            "endHour": 9.833333333333334,
+            "startString": "08:00",
+            "endString": "09:50",
+            "location": "3703"
+          }
+        ]
+      },
+      {
+        "id": "CMPS118-lec-2",
+        "legacyIds": [
+          "CMPS118-Lecture-2-Wednesday-8:00-9:50"
+        ],
+        "courseCode": "CMPS118",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 8.0,
+            "endHour": 9.833333333333334,
+            "startString": "08:00",
+            "endString": "09:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS118-tut-1",
+        "legacyIds": [
+          "CMPS118-Tutorial-1-Sunday-14:00-15:50"
+        ],
+        "courseCode": "CMPS118",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3709"
+          }
+        ]
+      },
+      {
+        "id": "CMPS118-tut-2",
+        "legacyIds": [
+          "CMPS118-Tutorial-2-Wednesday-11:00-12:50"
+        ],
+        "courseCode": "CMPS118",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50",
+            "location": "3709"
+          }
+        ]
+      },
+      {
+        "id": "CMPS118-tut-3",
+        "legacyIds": [
+          "CMPS118-Tutorial-3-Wednesday-16:00-17:50"
+        ],
+        "courseCode": "CMPS118",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50",
+            "location": "3709"
+          }
+        ]
+      },
+      {
+        "id": "CMPS118-tut-4",
+        "legacyIds": [
+          "CMPS118-Tutorial-4-Sunday-16:00-17:50"
+        ],
+        "courseCode": "CMPS118",
+        "type": "Tutorial",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50",
+            "location": "3709"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS201",
+    "name": "Microprocessor Systems",
+    "sections": [
+      {
+        "id": "CMPS201-lec-1",
+        "legacyIds": [
+          "CMPS201-Lecture-1-Monday-11:00-12:50"
+        ],
+        "courseCode": "CMPS201",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50",
+            "location": "3704"
+          }
+        ]
+      },
+      {
+        "id": "CMPS201-lec-2",
+        "legacyIds": [
+          "CMPS201-Lecture-2-Wednesday-11:00-12:50"
+        ],
+        "courseCode": "CMPS201",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS201-tut-1",
+        "legacyIds": [
+          "CMPS201-Tutorial-1-Sunday-16:00-18:50"
+        ],
+        "courseCode": "CMPS201",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3706"
+          }
+        ]
+      },
+      {
+        "id": "CMPS201-tut-2",
+        "legacyIds": [
+          "CMPS201-Tutorial-2-Sunday-13:00-15:50"
+        ],
+        "courseCode": "CMPS201",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50",
+            "location": "3708"
+          }
+        ]
+      },
+      {
+        "id": "CMPS201-tut-3",
+        "legacyIds": [
+          "CMPS201-Tutorial-3-Thursday-13:00-15:50"
+        ],
+        "courseCode": "CMPS201",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50",
+            "location": "3708"
+          }
+        ]
+      },
+      {
+        "id": "CMPS201-tut-4",
+        "legacyIds": [
+          "CMPS201-Tutorial-4-Thursday-16:00-18:50"
+        ],
+        "courseCode": "CMPS201",
+        "type": "Tutorial",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3708"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS202",
+    "name": "Introduction to Database Management Systems",
+    "sections": [
+      {
+        "id": "CMPS202-lec-1",
+        "legacyIds": [
+          "CMPS202-Lecture-1-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "CMPS202",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3704"
+          }
+        ]
+      },
+      {
+        "id": "CMPS202-tut-1",
+        "legacyIds": [
+          "CMPS202-Tutorial-1-Sunday-16:00-18:50"
+        ],
+        "courseCode": "CMPS202",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3707"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS203",
+    "name": "Software Engineering",
+    "sections": [
+      {
+        "id": "CMPS203-lec-1",
+        "legacyIds": [
+          "CMPS203-Lecture-1-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "CMPS203",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3702"
+          }
+        ]
+      },
+      {
+        "id": "CMPS203-tut-3",
+        "legacyIds": [
+          "CMPS203-Tutorial-3-Thursday-16:00-18:50"
+        ],
+        "courseCode": "CMPS203",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3202"
+          }
+        ]
+      },
+      {
+        "id": "CMPS203-tut-4",
+        "legacyIds": [
+          "CMPS203-Tutorial-4-Sunday-13:00-15:50"
+        ],
+        "courseCode": "CMPS203",
+        "type": "Tutorial",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50",
+            "location": "3202"
+          }
+        ]
+      },
+      {
+        "id": "CMPS203-tut-5",
+        "legacyIds": [
+          "CMPS203-Tutorial-5-Sunday-16:00-18:50"
+        ],
+        "courseCode": "CMPS203",
+        "type": "Tutorial",
+        "group": "5",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3708"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS211",
+    "name": "Advanced Programming Techniques",
+    "sections": [
+      {
+        "id": "CMPS211-lec-1",
+        "legacyIds": [
+          "CMPS211-Lecture-1-Monday-14:00-15:50"
+        ],
+        "courseCode": "CMPS211",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3702"
+          }
+        ]
+      },
+      {
+        "id": "CMPS211-lec-2",
+        "legacyIds": [
+          "CMPS211-Lecture-2-Monday-11:00-12:50"
+        ],
+        "courseCode": "CMPS211",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS211-tut-1",
+        "legacyIds": [
+          "CMPS211-Tutorial-1-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "CMPS211",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3203"
+          }
+        ]
+      },
+      {
+        "id": "CMPS211-tut-2",
+        "legacyIds": [
+          "CMPS211-Tutorial-2-Wednesday-16:00-17:50"
+        ],
+        "courseCode": "CMPS211",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50",
+            "location": "3706"
+          }
+        ]
+      },
+      {
+        "id": "CMPS211-tut-5",
+        "legacyIds": [
+          "CMPS211-Tutorial-5-Monday-16:00-17:50"
+        ],
+        "courseCode": "CMPS211",
+        "type": "Tutorial",
+        "group": "5",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50",
+            "location": "3706"
+          }
+        ]
+      },
+      {
+        "id": "CMPS211-tut-6",
+        "legacyIds": [
+          "CMPS211-Tutorial-6-Monday-14:00-15:50"
+        ],
+        "courseCode": "CMPS211",
+        "type": "Tutorial",
+        "group": "6",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3706"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS301",
+    "name": "Computer Architecture",
+    "sections": [
+      {
+        "id": "CMPS301-lec-2",
+        "legacyIds": [
+          "CMPS301-Lecture-2-Thursday-9:00-10:50"
+        ],
+        "courseCode": "CMPS301",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS301-tut-2",
+        "legacyIds": [
+          "CMPS301-Tutorial-2-Thursday-16:00-17:50"
+        ],
+        "courseCode": "CMPS301",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50",
+            "location": "3707"
+          }
+        ]
+      },
+      {
+        "id": "CMPS301-tut-3",
+        "legacyIds": [
+          "CMPS301-Tutorial-3-Monday-11:00-12:50"
+        ],
+        "courseCode": "CMPS301",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50",
+            "location": "3706"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS303",
+    "name": "Operating Systems",
+    "sections": [
+      {
+        "id": "CMPS303-lec-1",
+        "legacyIds": [
+          "CMPS303-Lecture-1-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "CMPS303",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS303-tut-1",
+        "legacyIds": [
+          "CMPS303-Tutorial-1-Thursday-13:00-15:50"
+        ],
+        "courseCode": "CMPS303",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50",
+            "location": "3201"
+          }
+        ]
+      },
+      {
+        "id": "CMPS303-tut-2",
+        "legacyIds": [
+          "CMPS303-Tutorial-2-Thursday-16:00-18:50"
+        ],
+        "courseCode": "CMPS303",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3204"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS344",
+    "name": "Data Science",
+    "sections": [
+      {
+        "id": "CMPS344-lec-1",
+        "legacyIds": [
+          "CMPS344-Lecture-1-Thursday-11:00-12:50"
+        ],
+        "courseCode": "CMPS344",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS344-tut-1",
+        "legacyIds": [
+          "CMPS344-Tutorial-1-Thursday-16:00-18:50"
+        ],
+        "courseCode": "CMPS344",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3201"
+          }
+        ]
+      },
+      {
+        "id": "CMPS344-tut-2",
+        "legacyIds": [
+          "CMPS344-Tutorial-2-Thursday-13:00-15:50"
+        ],
+        "courseCode": "CMPS344",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50",
+            "location": "3203"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS345",
+    "name": "Advanced Digital design, testing and verification",
+    "sections": [
+      {
+        "id": "CMPS345-lec-1",
+        "legacyIds": [
+          "CMPS345-Lecture-1-Sunday-9:00-10:50"
+        ],
+        "courseCode": "CMPS345",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS345-tut-1",
+        "legacyIds": [
+          "CMPS345-Tutorial-1-Monday-8:00-10:50"
+        ],
+        "courseCode": "CMPS345",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50",
+            "location": "3709"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS402",
+    "name": "Machine Intelligence",
+    "sections": [
+      {
+        "id": "CMPS402-lec-1",
+        "legacyIds": [
+          "CMPS402-Lecture-1-Sunday-11:00-12:50"
+        ],
+        "courseCode": "CMPS402",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50",
+            "location": "3703"
+          }
+        ]
+      },
+      {
+        "id": "CMPS402-tut-1",
+        "legacyIds": [
+          "CMPS402-Tutorial-1-Sunday-8:00-10:50"
+        ],
+        "courseCode": "CMPS402",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50",
+            "location": "3708"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS403",
+    "name": "Compilers and Languages",
+    "sections": [
+      {
+        "id": "CMPS403-lec-1",
+        "legacyIds": [
+          "CMPS403-Lecture-1-Wednesday-11:00-12:50"
+        ],
+        "courseCode": "CMPS403",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS403-tut-1",
+        "legacyIds": [
+          "CMPS403-Tutorial-1-Wednesday-8:00-9:50"
+        ],
+        "courseCode": "CMPS403",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 8.0,
+            "endHour": 9.833333333333334,
+            "startString": "08:00",
+            "endString": "09:50",
+            "location": "3706"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS405",
+    "name": "Computer Networks-1",
+    "sections": [
+      {
+        "id": "CMPS405-lec-1",
+        "legacyIds": [
+          "CMPS405-Lecture-1-Thursday-14:00-15:50"
+        ],
+        "courseCode": "CMPS405",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS405-tut-1",
+        "legacyIds": [
+          "CMPS405-Tutorial-1-Tuesday-14:00-15:50"
+        ],
+        "courseCode": "CMPS405",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3204"
+          }
+        ]
+      },
+      {
+        "id": "CMPS405-tut-2",
+        "legacyIds": [
+          "CMPS405-Tutorial-2-Tuesday-16:00-17:50"
+        ],
+        "courseCode": "CMPS405",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50",
+            "location": "3204"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS425",
+    "name": "Computer Consultation",
+    "sections": [
+      {
+        "id": "CMPS425-lec-1",
+        "legacyIds": [
+          "CMPS425-Lecture-1-Tuesday-14:00-15:50"
+        ],
+        "courseCode": "CMPS425",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3701"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS426",
+    "name": "Security of Computer Systems and Networks",
+    "sections": [
+      {
+        "id": "CMPS426-lec-1",
+        "legacyIds": [
+          "CMPS426-Lecture-1-Monday-11:00-12:50"
+        ],
+        "courseCode": "CMPS426",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS426-lec-2",
+        "legacyIds": [
+          "CMPS426-Lecture-2-Sunday-14:00-15:50"
+        ],
+        "courseCode": "CMPS426",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50",
+            "location": "3701"
+          }
+        ]
+      },
+      {
+        "id": "CMPS426-tut-1",
+        "legacyIds": [
+          "CMPS426-Tutorial-1-Sunday-16:00-17:50"
+        ],
+        "courseCode": "CMPS426",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50",
+            "location": "3201"
+          }
+        ]
+      },
+      {
+        "id": "CMPS426-tut-2",
+        "legacyIds": [
+          "CMPS426-Tutorial-2-Monday-16:00-17:50"
+        ],
+        "courseCode": "CMPS426",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50",
+            "location": "3707"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS445",
+    "name": "Embedded Systems",
+    "sections": [
+      {
+        "id": "CMPS445-lec-1",
+        "legacyIds": [
+          "CMPS445-Lecture-1-Monday-9:00-10:50"
+        ],
+        "courseCode": "CMPS445",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS445-tut-1",
+        "legacyIds": [
+          "CMPS445-Tutorial-1-Monday-13:00-15:50"
+        ],
+        "courseCode": "CMPS445",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50",
+            "location": "3708"
+          }
+        ]
+      },
+      {
+        "id": "CMPS445-tut-3",
+        "legacyIds": [
+          "CMPS445-Tutorial-3-Monday-16:00-18:50"
+        ],
+        "courseCode": "CMPS445",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3708"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS450",
+    "name": "Pattern Recognition and Artificial Neural Networks",
+    "sections": [
+      {
+        "id": "CMPS450-lec-1",
+        "legacyIds": [
+          "CMPS450-Lecture-1-Monday-11:00-12:50"
+        ],
+        "courseCode": "CMPS450",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS450-tut-1",
+        "legacyIds": [
+          "CMPS450-Tutorial-1-Tuesday-8:00-10:50"
+        ],
+        "courseCode": "CMPS450",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50",
+            "location": "3202"
+          }
+        ]
+      },
+      {
+        "id": "CMPS450-tut-2",
+        "legacyIds": [
+          "CMPS450-Tutorial-2-Monday-16:00-18:50"
+        ],
+        "courseCode": "CMPS450",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3202"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS451",
+    "name": "Data Mining, Big Data and Data Analytics",
+    "sections": [
+      {
+        "id": "CMPS451-lec-1",
+        "legacyIds": [
+          "CMPS451-Lecture-1-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "CMPS451",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS451-lec-2",
+        "legacyIds": [
+          "CMPS451-Lecture-2-Tuesday-14:00-15:50"
+        ],
+        "courseCode": "CMPS451",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS451-tut-1",
+        "legacyIds": [
+          "CMPS451-Tutorial-1-Wednesday-16:00-18:50"
+        ],
+        "courseCode": "CMPS451",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3708"
+          }
+        ]
+      },
+      {
+        "id": "CMPS451-tut-2",
+        "legacyIds": [
+          "CMPS451-Tutorial-2-Tuesday-16:00-18:50"
+        ],
+        "courseCode": "CMPS451",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3702"
+          }
+        ]
+      },
+      {
+        "id": "CMPS451-tut-3",
+        "legacyIds": [
+          "CMPS451-Tutorial-3-Tuesday-16:00-18:50"
+        ],
+        "courseCode": "CMPS451",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3203"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPS453",
+    "name": "Cloud Computing",
+    "sections": [
+      {
+        "id": "CMPS453-lec-1",
+        "legacyIds": [
+          "CMPS453-Lecture-1-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "CMPS453",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "CMPS453-tut-1",
+        "legacyIds": [
+          "CMPS453-Tutorial-1-Sunday-11:00-13:50"
+        ],
+        "courseCode": "CMPS453",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 13.833333333333334,
+            "startString": "11:00",
+            "endString": "13:50",
+            "location": "3201"
+          }
+        ]
+      },
+      {
+        "id": "CMPS453-tut-2",
+        "legacyIds": [
+          "CMPS453-Tutorial-2-Wednesday-16:00-18:50"
+        ],
+        "courseCode": "CMPS453",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50",
+            "location": "3202"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "CMPSXX",
+    "name": "Quantum Computing",
+    "sections": [
+      {
+        "id": "CMPSXX-lec-1",
+        "legacyIds": [
+          "CMPSXX-Lecture-1-Sunday-11:00-12:50"
+        ],
+        "courseCode": "CMPSXX",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50",
+            "location": "3701"
+          }
+        ]
+      },
+      {
+        "id": "CMPSXX-tut-1",
+        "legacyIds": [
+          "CMPSXX-Tutorial-1-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "CMPSXX",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50",
+            "location": "3201"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "GENS110",
+    "name": "Fundamentals of Management, Risk and Environment",
+    "sections": [
+      {
+        "id": "GENS110-lec-1",
+        "legacyIds": [
+          "GENS110-Lecture-1-Sunday-11:00-12:50"
+        ],
+        "courseCode": "GENS110",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "GENS110-lec-2",
+        "legacyIds": [
+          "GENS110-Lecture-2-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "GENS110",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "GENS110-lec-3",
+        "legacyIds": [
+          "GENS110-Lecture-3-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "GENS110",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "GENS110-lec-4",
+        "legacyIds": [
+          "GENS110-Lecture-4-Thursday-9:00-10:50"
+        ],
+        "courseCode": "GENS110",
+        "type": "Lecture",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "GENS110-lec-5",
+        "legacyIds": [
+          "GENS110-Lecture-5-Thursday-11:00-12:50"
+        ],
+        "courseCode": "GENS110",
+        "type": "Lecture",
+        "group": "5",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "GENS120",
+    "name": "Fundamentals of Economics and Accounting",
+    "sections": [
+      {
+        "id": "GENS120-lec-1",
+        "legacyIds": [
+          "GENS120-Lecture-1-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "GENS120",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "GENS120-lec-2",
+        "legacyIds": [
+          "GENS120-Lecture-2-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "GENS120",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "GENS120-lec-3",
+        "legacyIds": [
+          "GENS120-Lecture-3-Thursday-9:00-10:50"
+        ],
+        "courseCode": "GENS120",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "GENS120-lec-4",
+        "legacyIds": [
+          "GENS120-Lecture-4-Thursday-11:00-12:50"
+        ],
+        "courseCode": "GENS120",
+        "type": "Lecture",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "GENS203",
+    "name": "Entrepreneurship",
+    "sections": [
+      {
+        "id": "GENS203-lec-1",
+        "legacyIds": [
+          "GENS203-Lecture-1-Sunday-11:00-12:50"
+        ],
+        "courseCode": "GENS203",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "GENS207",
+    "name": "Foreign Language",
+    "sections": [
+      {
+        "id": "GENS207-lec-1",
+        "legacyIds": [
+          "GENS207-Lecture-1-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "GENS207",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "GENS207-lec-2",
+        "legacyIds": [
+          "GENS207-Lecture-2-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "GENS207",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "GENS208",
+    "name": "Marketing",
+    "sections": [
+      {
+        "id": "GENS208-lec-1",
+        "legacyIds": [
+          "GENS208-Lecture-1-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "GENS208",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "GENS208-lec-2",
+        "legacyIds": [
+          "GENS208-Lecture-2-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "GENS208",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "GENS209",
+    "name": "Selections of Life Long Skills",
+    "sections": [
+      {
+        "id": "GENS209-lec-1",
+        "legacyIds": [
+          "GENS209-Lecture-1-Sunday-9:00-10:50"
+        ],
+        "courseCode": "GENS209",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "MTHS004",
+    "name": "Discrete Mathematics",
+    "sections": [
+      {
+        "id": "MTHS004-lec-1",
+        "legacyIds": [
+          "MTHS004-Lecture-1-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "MTHS004",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS004-lec-2",
+        "legacyIds": [
+          "MTHS004-Lecture-2-Tuesday-14:00-15:50"
+        ],
+        "courseCode": "MTHS004",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS004-lec-3",
+        "legacyIds": [
+          "MTHS004-Lecture-3-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "MTHS004",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS004-tut-1",
+        "legacyIds": [
+          "MTHS004-Tutorial-1-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "MTHS004",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS004-tut-2",
+        "legacyIds": [
+          "MTHS004-Tutorial-2-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "MTHS004",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS004-tut-3",
+        "legacyIds": [
+          "MTHS004-Tutorial-3-Wednesday-16:00-17:50"
+        ],
+        "courseCode": "MTHS004",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": true
+  },
+  {
+    "code": "MTHS005",
+    "name": "Introduction to Probability and Statistics",
+    "sections": [
+      {
+        "id": "MTHS005-lec-1",
+        "legacyIds": [
+          "MTHS005-Lecture-1-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "MTHS005",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS005-tut-1",
+        "legacyIds": [
+          "MTHS005-Tutorial-1-Thursday-9:00-10:50"
+        ],
+        "courseCode": "MTHS005",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": true
+  },
+  {
+    "code": "MTHS102",
+    "name": "Linear Algebra and Multivariable Integrals",
+    "sections": [
+      {
+        "id": "MTHS102-lec-1",
+        "legacyIds": [
+          "MTHS102-Lecture-1-Sunday-9:00-10:50"
+        ],
+        "courseCode": "MTHS102",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS102-lec-2",
+        "legacyIds": [
+          "MTHS102-Lecture-2-Monday-9:00-10:50"
+        ],
+        "courseCode": "MTHS102",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS102-lec-3",
+        "legacyIds": [
+          "MTHS102-Lecture-3-Thursday-9:00-10:50"
+        ],
+        "courseCode": "MTHS102",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS102-tut-1",
+        "legacyIds": [
+          "MTHS102-Tutorial-1-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "MTHS102",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS102-tut-2",
+        "legacyIds": [
+          "MTHS102-Tutorial-2-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "MTHS102",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS102-tut-3",
+        "legacyIds": [
+          "MTHS102-Tutorial-3-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "MTHS102",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": true
+  },
+  {
+    "code": "MTHS104",
+    "name": "Differential Equations",
+    "sections": [
+      {
+        "id": "MTHS104-lec-1",
+        "legacyIds": [
+          "MTHS104-Lecture-1-Sunday-11:00-12:50"
+        ],
+        "courseCode": "MTHS104",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS104-lec-2",
+        "legacyIds": [
+          "MTHS104-Lecture-2-Thursday-14:00-15:50"
+        ],
+        "courseCode": "MTHS104",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS104-lec-3",
+        "legacyIds": [
+          "MTHS104-Lecture-3-Sunday-9:00-10:50"
+        ],
+        "courseCode": "MTHS104",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS104-lec-4",
+        "legacyIds": [
+          "MTHS104-Lecture-4-Sunday-14:00-15:50"
+        ],
+        "courseCode": "MTHS104",
+        "type": "Lecture",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS104-tut-1",
+        "legacyIds": [
+          "MTHS104-Tutorial-1-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "MTHS104",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS104-tut-2",
+        "legacyIds": [
+          "MTHS104-Tutorial-2-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "MTHS104",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS104-tut-3",
+        "legacyIds": [
+          "MTHS104-Tutorial-3-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "MTHS104",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS104-tut-4",
+        "legacyIds": [
+          "MTHS104-Tutorial-4-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "MTHS104",
+        "type": "Tutorial",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": true
+  },
+  {
+    "code": "MTHS114",
+    "name": "Numerical Analysis",
+    "sections": [
+      {
+        "id": "MTHS114-lec-1",
+        "legacyIds": [
+          "MTHS114-Lecture-1-Sunday-11:00-12:50"
+        ],
+        "courseCode": "MTHS114",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS114-lec-2",
+        "legacyIds": [
+          "MTHS114-Lecture-2-Thursday-9:00-10:50"
+        ],
+        "courseCode": "MTHS114",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS114-tut-1",
+        "legacyIds": [
+          "MTHS114-Tutorial-1-Sunday-14:00-15:50"
+        ],
+        "courseCode": "MTHS114",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS114-tut-2",
+        "legacyIds": [
+          "MTHS114-Tutorial-2-Thursday-11:00-12:50"
+        ],
+        "courseCode": "MTHS114",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": true
+  },
+  {
+    "code": "MTHS204",
+    "name": "Advanced Probability and Statistics",
+    "sections": [
+      {
+        "id": "MTHS204-lec-1",
+        "legacyIds": [
+          "MTHS204-Lecture-1-Sunday-9:00-10:50"
+        ],
+        "courseCode": "MTHS204",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS204-lec-2",
+        "legacyIds": [
+          "MTHS204-Lecture-2-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "MTHS204",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS204-lec-3",
+        "legacyIds": [
+          "MTHS204-Lecture-3-Sunday-14:00-15:50"
+        ],
+        "courseCode": "MTHS204",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS204-lec-4",
+        "legacyIds": [
+          "MTHS204-Lecture-4-Sunday-9:00-10:50"
+        ],
+        "courseCode": "MTHS204",
+        "type": "Lecture",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS204-tut-1",
+        "legacyIds": [
+          "MTHS204-Tutorial-1-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "MTHS204",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS204-tut-2",
+        "legacyIds": [
+          "MTHS204-Tutorial-2-Sunday-11:00-12:50"
+        ],
+        "courseCode": "MTHS204",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS204-tut-3",
+        "legacyIds": [
+          "MTHS204-Tutorial-3-Tuesday-14:00-15:50"
+        ],
+        "courseCode": "MTHS204",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "MTHS204-tut-4",
+        "legacyIds": [
+          "MTHS204-Tutorial-4-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "MTHS204",
+        "type": "Tutorial",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": true
+  }
+]

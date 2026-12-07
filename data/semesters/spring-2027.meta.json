@@ -1,0 +1,28 @@
+{
+  "semesterId": "spring-2027",
+  "semesterLabel": "Spring 2027",
+  "importedAt": "2026-12-07T22:13:39.081078+00:00",
+  "courseCount": 35,
+  "sectionCount": 134,
+  "sessionCount": 134,
+  "sources": [
+    {
+      "name": "GENS,MTS_Spring 2027.pdf",
+      "sha256": "494b5582137018a85c3abf30ea1800c68e8b52dca02e01f201358720fb8a0d28",
+      "parsedRows": 49
+    },
+    {
+      "name": "Master_Schedule_Spring_2027_v2.xlsx",
+      "sha256": "d86f958b1ed532c750b71badb55f61fd57d2e938c26eb3c28875e80fdf229afa",
+      "parsedRows": 85
+    }
+  ],
+  "mergeStats": {
+    "cmp-timetable:accepted": 85,
+    "faculty-pdf:accepted": 49
+  },
+  "courseCodeReferences": [],
+  "relabelledSections": [
+    "CMPS101 Tutorial 1 on Tuesday 16:00 (source row 158) listed as Tutorial 2"
+  ]
+}
