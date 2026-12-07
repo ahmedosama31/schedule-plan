@@ -1,6 +1,6 @@
 import { AlertCircle, Clock, Lock, Unlock } from 'lucide-react';
 import React from 'react';
-import { useDroppable, useDraggable, useDndContext, DragOverlay } from '@dnd-kit/core';
+import { useDroppable, useDraggable, useDndContext, DragOverlay, Modifier } from '@dnd-kit/core';
 import { CourseSelection, DayOfWeek, Section, SectionType, CandidateItem } from '../types';
 import { selectionsToChoices } from '../optimizer';
 import { FIRST_GRID_HOUR, formatTime, getCourseColor, GRID_HOURS as HOURS, tileEvents, WEEK_DAYS as DAYS } from '../lib/scheduleDisplay';
@@ -77,13 +77,33 @@ const TileContent: React.FC<{ item: RenderItem; onToggleLock?: () => void }> = (
 const DragPreview: React.FC<{ items: RenderItem[] }> = ({ items }) => {
   const { active } = useDndContext();
   const item = items.find(i => i.id === active?.id);
+  const motion = React.useRef<Animation | null>(null);
+  const frame = React.useRef<Keyframe>({});
+
+  // Ad blockers watch the page for changes, so rewriting `style` on every pointer move can
+  // make dragging stutter. An animation moves the block without touching the DOM.
+  const moveBlock = () => (motion.current?.effect as KeyframeEffect | undefined)?.setKeyframes([frame.current, frame.current]);
+
+  const followPointer: Modifier = ({ transform }) => {
+    frame.current = { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` };
+    moveBlock();
+    return { ...transform, x: 0, y: 0 };
+  };
+
+  const startMotion = React.useCallback((node: HTMLDivElement | null) => {
+    motion.current = node?.animate([], { duration: 1, fill: 'forwards' }) ?? null;
+    moveBlock();
+  }, []);
 
   return (
     // No drop animation: it would glide the block back to its old slot.
-    <DragOverlay dropAnimation={null}>
+    <DragOverlay dropAnimation={null} modifiers={[followPointer]}>
       {item && (
-        <div className={`h-full cursor-grabbing ring-2 ring-black shadow-xl ${TILE_CLASS} ${item.color}`}>
-          <TileContent item={item} />
+        // dnd-kit measures this wrapper for drop targets, so only its child moves.
+        <div className="h-full">
+          <div ref={startMotion} className={`h-full cursor-grabbing ring-2 ring-black shadow-xl ${TILE_CLASS} ${item.color}`}>
+            <TileContent item={item} />
+          </div>
         </div>
       )}
     </DragOverlay>
