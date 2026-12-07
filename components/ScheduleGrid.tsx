@@ -71,7 +71,8 @@ const DraggableEvent: React.FC<{
       ref={setNodeRef}
       style={{ ...style, ...dragStyle }}
       className={`${className} ${isDragging ? 'ring-2 ring-black shadow-xl' : ''} ${isOverlapping ? 'border-red-400 border-2' : ''} ${item.isLocked ? 'ring-2 ring-yellow-500' : ''}`}
-      {...(onMobileTap ? { onClick: onMobileTap } : draggable ? listeners : {})}
+      {...(draggable ? listeners : {})}
+      onClick={onMobileTap}
       {...(draggable ? attributes : {})}
       title={`${item.name} ${item.type}${item.isMTHS ? ' (Linked Group)' : ''}${isOverlapping ? ' - OVERLAPPING' : ''}${item.isLocked ? ' - LOCKED' : ''}`}
     >
@@ -292,7 +293,7 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], dra
         {isMobile && selections.length > 0 && (
           <div className="md:hidden mt-2 p-2.5 bg-[--bg-tertiary] rounded-xl border border-[--border-primary] text-xs text-[--text-secondary] flex items-center gap-2">
             <Clock size={14} />
-            <span>Tap any course on the grid to change its time</span>
+            <span>Press and hold a course to drag it to a new time</span>
           </div>
         )}
 
