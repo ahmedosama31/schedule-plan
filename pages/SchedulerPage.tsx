@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { DndContext, DragEndEvent, DragStartEvent, useSensor, useSensors, PointerSensor } from '@dnd-kit/core';
+import { DndContext, DragEndEvent, DragStartEvent, useSensor, useSensors, MouseSensor, TouchSensor } from '@dnd-kit/core';
 import { Course, CourseSelection, SectionType, CandidateItem } from '../types';
 import CourseCard from '../components/CourseCard';
 import ScheduleGrid from '../components/ScheduleGrid';
@@ -112,9 +112,17 @@ const SchedulerPage: React.FC = () => {
 
     // Configure drag sensors with activation constraints
     const sensors = useSensors(
-        useSensor(PointerSensor, {
+        useSensor(MouseSensor, {
             activationConstraint: {
                 distance: 8, // 8px movement required before drag starts
+            },
+        }),
+        // A swipe scrolls the grid; press and hold to drag. A pointer sensor cannot do this,
+        // because the browser cancels its pointer as soon as it starts scrolling.
+        useSensor(TouchSensor, {
+            activationConstraint: {
+                delay: 200,
+                tolerance: 8,
             },
         })
     );

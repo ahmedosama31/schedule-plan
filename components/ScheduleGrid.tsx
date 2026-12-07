@@ -230,7 +230,7 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], dra
                       key={item.id}
                       item={item}
                       draggable={draggable}
-                      className={`absolute rounded-md p-1.5 text-xs shadow-sm border-l-4 overflow-hidden hover:z-30 transition-all hover:shadow-md ${item.color}`}
+                      className={`absolute rounded-md p-1.5 text-xs shadow-sm border-l-4 overflow-hidden hover:z-30 transition-[box-shadow,background-color,border-color] hover:shadow-md ${draggable ? 'select-none [-webkit-touch-callout:none]' : ''} ${item.color}`}
                       style={{
                         top: `${top}px`,
                         height: `${height}px`,
