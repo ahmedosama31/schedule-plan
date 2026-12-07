@@ -1,6 +1,6 @@
 import { AlertCircle, Clock, Lock, Unlock } from 'lucide-react';
 import React from 'react';
-import { useDroppable, useDraggable } from '@dnd-kit/core';
+import { useDroppable, useDraggable, useDndContext, DragOverlay } from '@dnd-kit/core';
 import { CourseSelection, DayOfWeek, Section, SectionType, CandidateItem } from '../types';
 import { selectionsToChoices } from '../optimizer';
 import { FIRST_GRID_HOUR, formatTime, getCourseColor, GRID_HOURS as HOURS, tileEvents, WEEK_DAYS as DAYS } from '../lib/scheduleDisplay';
@@ -37,52 +37,21 @@ const SELECTED_ID_FIELD = {
   [SectionType.Lab]: 'selectedLabId',
 } as const;
 
-const DraggableEvent: React.FC<{
-  item: RenderItem;
-  className: string;
-  style: React.CSSProperties;
-  draggable: boolean;
-  onMobileTap?: () => void;
-  onToggleLock?: () => void;
-}> = ({ item, className, style, draggable, onMobileTap, onToggleLock }) => {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: item.id,
-    data: { sectionId: item.id, name: item.name, courseCode: item.name, type: item.type, isMTHS: item.isMTHS },
-    disabled: !draggable
-  });
+const TILE_CLASS = 'rounded-md p-1.5 text-xs shadow-sm border-l-4 overflow-hidden';
 
-  const dragStyle = transform
-    ? {
-      transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-      zIndex: 1000
-    }
-    : undefined;
-
+const TileContent: React.FC<{ item: RenderItem; onToggleLock?: () => void }> = ({ item, onToggleLock }) => {
   // Detect overlap if the item is sharing space with others
   const isOverlapping = item.totalColumns > 1;
 
-  const handleLockClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onToggleLock?.();
-  };
-
   return (
-    <div
-      ref={setNodeRef}
-      style={{ ...style, ...dragStyle }}
-      className={`${className} ${isDragging ? 'ring-2 ring-black shadow-xl' : ''} ${isOverlapping ? 'border-red-400 border-2' : ''} ${item.isLocked ? 'ring-2 ring-yellow-500' : ''}`}
-      {...(draggable ? listeners : {})}
-      onClick={onMobileTap}
-      {...(draggable ? attributes : {})}
-      title={`${item.name} ${item.type}${item.isMTHS ? ' (Linked Group)' : ''}${isOverlapping ? ' - OVERLAPPING' : ''}${item.isLocked ? ' - LOCKED' : ''}`}
-    >
+    <>
       <div className="font-bold truncate pointer-events-none flex items-center gap-1">
         {isOverlapping && <AlertCircle size={12} className="text-red-500 fill-white" />}
         <span>{item.name}</span>
         {/* Lock icon button */}
         {onToggleLock && (
           <button
-            onClick={handleLockClick}
+            onClick={(e) => { e.stopPropagation(); onToggleLock(); }}
             className={`ml-auto pointer-events-auto p-0.5 rounded transition-colors ${item.isLocked ? 'text-yellow-600 bg-yellow-100' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`}
             title={item.isLocked ? 'Click to unlock from optimization' : 'Click to lock (keep during optimization)'}
           >
@@ -98,6 +67,56 @@ const DraggableEvent: React.FC<{
           Sheikh Zayed
         </div>
       )}
+    </>
+  );
+};
+
+// The block under the cursor lives outside the scrolling grid: a block moved inside it
+// grows the scroll area, so dragging near an edge scrolls on into blank space.
+// Its own component, so pointer moves do not re-render the whole grid.
+const DragPreview: React.FC<{ items: RenderItem[] }> = ({ items }) => {
+  const { active } = useDndContext();
+  const item = items.find(i => i.id === active?.id);
+
+  return (
+    // No drop animation: it would glide the block back to its old slot.
+    <DragOverlay dropAnimation={null}>
+      {item && (
+        <div className={`h-full cursor-grabbing ring-2 ring-black shadow-xl ${TILE_CLASS} ${item.color}`}>
+          <TileContent item={item} />
+        </div>
+      )}
+    </DragOverlay>
+  );
+};
+
+const DraggableEvent: React.FC<{
+  item: RenderItem;
+  className: string;
+  style: React.CSSProperties;
+  draggable: boolean;
+  onMobileTap?: () => void;
+  onToggleLock?: () => void;
+}> = ({ item, className, style, draggable, onMobileTap, onToggleLock }) => {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: item.id,
+    data: { sectionId: item.id, name: item.name, courseCode: item.name, type: item.type, isMTHS: item.isMTHS },
+    disabled: !draggable
+  });
+
+  const isOverlapping = item.totalColumns > 1;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`${className} ${isDragging ? 'opacity-40' : ''} ${isOverlapping ? 'border-red-400 border-2' : ''} ${item.isLocked ? 'ring-2 ring-yellow-500' : ''}`}
+      {...(draggable ? listeners : {})}
+      onClick={onMobileTap}
+      {...(draggable ? attributes : {})}
+      title={`${item.name} ${item.type}${item.isMTHS ? ' (Linked Group)' : ''}${isOverlapping ? ' - OVERLAPPING' : ''}${item.isLocked ? ' - LOCKED' : ''}`}
+    >
+      <TileContent item={item} onToggleLock={onToggleLock} />
     </div>
   );
 };
@@ -231,7 +250,7 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], dra
                       key={item.id}
                       item={item}
                       draggable={draggable}
-                      className={`absolute rounded-md p-1.5 text-xs shadow-sm border-l-4 overflow-hidden hover:z-30 transition-[box-shadow,background-color,border-color] hover:shadow-md ${draggable ? 'select-none [-webkit-touch-callout:none]' : ''} ${item.color}`}
+                      className={`absolute ${TILE_CLASS} hover:z-30 transition-[box-shadow,background-color,border-color] hover:shadow-md ${draggable ? 'select-none [-webkit-touch-callout:none]' : ''} ${item.color}`}
                       style={{
                         top: `${top}px`,
                         height: `${height}px`,
@@ -288,6 +307,8 @@ const ScheduleGrid: React.FC<Props> = ({ selections, candidateSections = [], dra
             ))}
           </div>
         </div>
+
+        {draggable && <DragPreview items={renderItems} />}
 
         {/* Mobile: Tap to reschedule hint */}
         {isMobile && selections.length > 0 && (
