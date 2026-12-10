@@ -4047,8 +4047,7 @@
       {
         "id": "PHYS102-tut-2",
         "legacyIds": [
-          "PHYS102-Tutorial-2-Tuesday-11:00-12:50",
-          "PHYS102-Tutorial-2-Tuesday-17:00-17:50"
+          "PHYS102-Tutorial-2-Tuesday-11:00-12:50"
         ],
         "courseCode": "PHYS102",
         "type": "Tutorial",
@@ -4060,7 +4059,18 @@
             "endHour": 12.833333333333334,
             "startString": "11:00",
             "endString": "12:50"
-          },
+          }
+        ]
+      },
+      {
+        "id": "PHYS102-tut-3",
+        "legacyIds": [
+          "PHYS102-Tutorial-3-Tuesday-17:00-17:50"
+        ],
+        "courseCode": "PHYS102",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
           {
             "day": "Tuesday",
             "startHour": 17.0,
@@ -4071,13 +4081,13 @@
         ]
       },
       {
-        "id": "PHYS102-tut-3",
+        "id": "PHYS102-tut-4",
         "legacyIds": [
-          "PHYS102-Tutorial-3-Tuesday-14:00-16:50"
+          "PHYS102-Tutorial-4-Tuesday-14:00-16:50"
         ],
         "courseCode": "PHYS102",
         "type": "Tutorial",
-        "group": "3",
+        "group": "4",
         "sessions": [
           {
             "day": "Tuesday",

@@ -1,9 +1,9 @@
 {
   "semesterId": "spring-2027",
   "semesterLabel": "Spring 2027",
-  "importedAt": "2026-12-10T01:11:34.759409+00:00",
+  "importedAt": "2026-12-10T01:14:55.346847+00:00",
   "courseCount": 53,
-  "sectionCount": 205,
+  "sectionCount": 206,
   "sessionCount": 206,
   "sources": [
     {
@@ -18,7 +18,7 @@
     },
     {
       "name": "spring-2027-eecs-epes-phys.tsv",
-      "sha256": "d0f920201803a57d85b5241b7c1453459a1abe2cfe0e8c1da8dca889925f718b",
+      "sha256": "1b1624c387d557a3e6803773a210b7a6cd435b5e35748f856a0870b9ff6ce5dc",
       "parsedRows": 73
     }
   ],
