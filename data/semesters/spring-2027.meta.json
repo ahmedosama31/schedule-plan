@@ -1,10 +1,10 @@
 {
   "semesterId": "spring-2027",
   "semesterLabel": "Spring 2027",
-  "importedAt": "2026-12-07T22:13:39.081078+00:00",
-  "courseCount": 35,
-  "sectionCount": 134,
-  "sessionCount": 134,
+  "importedAt": "2026-12-10T01:11:34.759409+00:00",
+  "courseCount": 53,
+  "sectionCount": 205,
+  "sessionCount": 206,
   "sources": [
     {
       "name": "GENS,MTS_Spring 2027.pdf",
@@ -15,14 +15,28 @@
       "name": "Master_Schedule_Spring_2027_v2.xlsx",
       "sha256": "d86f958b1ed532c750b71badb55f61fd57d2e938c26eb3c28875e80fdf229afa",
       "parsedRows": 85
+    },
+    {
+      "name": "spring-2027-eecs-epes-phys.tsv",
+      "sha256": "d0f920201803a57d85b5241b7c1453459a1abe2cfe0e8c1da8dca889925f718b",
+      "parsedRows": 73
     }
   ],
   "mergeStats": {
     "cmp-timetable:accepted": 85,
-    "faculty-pdf:accepted": 49
+    "faculty-pdf:accepted": 49,
+    "hour-table:accepted": 72,
+    "hour-table:duplicate": 1
   },
   "courseCodeReferences": [],
   "relabelledSections": [
     "CMPS101 Tutorial 1 on Tuesday 16:00 (source row 158) listed as Tutorial 2"
+  ],
+  "zeroCapacitySections": [
+    "EECS100 Lecture 2 (Monday 9-11, line 4)",
+    "EECS406 Lecture 1 (Monday 11-1, line 58)",
+    "EECS406 Tutorial 1 (Sunday 16-19, line 59)",
+    "EPES125 Lecture 3 (Tuesday 11-13, line 62)",
+    "EPES125 Tutorial 2 (Sunday 8-11, line 64)"
   ]
 }

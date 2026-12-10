@@ -1757,6 +1757,1252 @@
     "isMTHS": false
   },
   {
+    "code": "EECS100",
+    "name": "Laboratory",
+    "sections": [
+      {
+        "id": "EECS100-lec-1",
+        "legacyIds": [
+          "EECS100-Lecture-1-Monday-11:00-12:50"
+        ],
+        "courseCode": "EECS100",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS100-lec-2",
+        "legacyIds": [
+          "EECS100-Lecture-2-Monday-9:00-10:50"
+        ],
+        "courseCode": "EECS100",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS100-tut-1",
+        "legacyIds": [
+          "EECS100-Tutorial-1-Sunday-8:00-10:50"
+        ],
+        "courseCode": "EECS100",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS100-tut-2",
+        "legacyIds": [
+          "EECS100-Tutorial-2-Thursday-13:00-15:50"
+        ],
+        "courseCode": "EECS100",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS100-tut-3",
+        "legacyIds": [
+          "EECS100-Tutorial-3-Thursday-8:00-10:50"
+        ],
+        "courseCode": "EECS100",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS101",
+    "name": "Electronics-1: Basic Electronic Circuits",
+    "sections": [
+      {
+        "id": "EECS101-lec-1",
+        "legacyIds": [
+          "EECS101-Lecture-1-Tuesday-14:00-15:50"
+        ],
+        "courseCode": "EECS101",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS101-lec-2",
+        "legacyIds": [
+          "EECS101-Lecture-2-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "EECS101",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS101-lec-3",
+        "legacyIds": [
+          "EECS101-Lecture-3-Monday-14:00-15:50"
+        ],
+        "courseCode": "EECS101",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS101-tut-1",
+        "legacyIds": [
+          "EECS101-Tutorial-1-Sunday-9:00-10:50"
+        ],
+        "courseCode": "EECS101",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS101-tut-2",
+        "legacyIds": [
+          "EECS101-Tutorial-2-Sunday-11:00-12:50"
+        ],
+        "courseCode": "EECS101",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS101-tut-3",
+        "legacyIds": [
+          "EECS101-Tutorial-3-Tuesday-9:00-10:50"
+        ],
+        "courseCode": "EECS101",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS102",
+    "name": "Circuits-1",
+    "sections": [
+      {
+        "id": "EECS102-lec-1",
+        "legacyIds": [
+          "EECS102-Lecture-1-Wednesday-9:00-10:50"
+        ],
+        "courseCode": "EECS102",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS102-tut-1",
+        "legacyIds": [
+          "EECS102-Tutorial-1-Sunday-13:00-15:50"
+        ],
+        "courseCode": "EECS102",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS112",
+    "name": "Circuits-2",
+    "sections": [
+      {
+        "id": "EECS112-lec-1",
+        "legacyIds": [
+          "EECS112-Lecture-1-Sunday-14:00-15:50"
+        ],
+        "courseCode": "EECS112",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS112-lec-2",
+        "legacyIds": [
+          "EECS112-Lecture-2-Sunday-16:00-17:50"
+        ],
+        "courseCode": "EECS112",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS112-lec-3",
+        "legacyIds": [
+          "EECS112-Lecture-3-Monday-16:00-17:50"
+        ],
+        "courseCode": "EECS112",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS112-lec-4",
+        "legacyIds": [
+          "EECS112-Lecture-4-Tuesday-16:00-17:50"
+        ],
+        "courseCode": "EECS112",
+        "type": "Lecture",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS112-tut-1",
+        "legacyIds": [
+          "EECS112-Tutorial-1-Wednesday-8:00-10:50"
+        ],
+        "courseCode": "EECS112",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS112-tut-2",
+        "legacyIds": [
+          "EECS112-Tutorial-2-Wednesday-13:00-15:50"
+        ],
+        "courseCode": "EECS112",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS112-tut-3",
+        "legacyIds": [
+          "EECS112-Tutorial-3-Thursday-8:00-10:50"
+        ],
+        "courseCode": "EECS112",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS112-tut-4",
+        "legacyIds": [
+          "EECS112-Tutorial-4-Thursday-13:00-15:50"
+        ],
+        "courseCode": "EECS112",
+        "type": "Tutorial",
+        "group": "4",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS201",
+    "name": "Electronics-2: Analog and Digital Electronics",
+    "sections": [
+      {
+        "id": "EECS201-lec-1",
+        "legacyIds": [
+          "EECS201-Lecture-1-Monday-14:00-15:50"
+        ],
+        "courseCode": "EECS201",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS201-lec-2",
+        "legacyIds": [
+          "EECS201-Lecture-2-Tuesday-14:00-15:50"
+        ],
+        "courseCode": "EECS201",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS201-tut-1",
+        "legacyIds": [
+          "EECS201-Tutorial-1-Monday-9:00-10:50"
+        ],
+        "courseCode": "EECS201",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS201-tut-2",
+        "legacyIds": [
+          "EECS201-Tutorial-2-Monday-11:00-12:50"
+        ],
+        "courseCode": "EECS201",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS203",
+    "name": "Signal Analysis",
+    "sections": [
+      {
+        "id": "EECS203-lec-1",
+        "legacyIds": [
+          "EECS203-Lecture-1-Monday-13:00-15:50"
+        ],
+        "courseCode": "EECS203",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS203-lec-2",
+        "legacyIds": [
+          "EECS203-Lecture-2-Monday-8:00-10:50"
+        ],
+        "courseCode": "EECS203",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS203-lec-3",
+        "legacyIds": [
+          "EECS203-Lecture-3-Sunday-8:00-10:50"
+        ],
+        "courseCode": "EECS203",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS203-tut-1",
+        "legacyIds": [
+          "EECS203-Tutorial-1-Wednesday-11:00-12:50"
+        ],
+        "courseCode": "EECS203",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS203-tut-2",
+        "legacyIds": [
+          "EECS203-Tutorial-2-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "EECS203",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS203-tut-3",
+        "legacyIds": [
+          "EECS203-Tutorial-3-Wednesday-16:00-17:50"
+        ],
+        "courseCode": "EECS203",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS205",
+    "name": "Electromagnetics-1",
+    "sections": [
+      {
+        "id": "EECS205-lec-1",
+        "legacyIds": [
+          "EECS205-Lecture-1-Wednesday-8:00-10:50"
+        ],
+        "courseCode": "EECS205",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS205-tut-1",
+        "legacyIds": [
+          "EECS205-Tutorial-1-Sunday-11:00-12:50"
+        ],
+        "courseCode": "EECS205",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS301",
+    "name": "Electronics-3",
+    "sections": [
+      {
+        "id": "EECS301-lec-1",
+        "legacyIds": [
+          "EECS301-Lecture-1-Wednesday-11:00-12:50"
+        ],
+        "courseCode": "EECS301",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS301-tut-1",
+        "legacyIds": [
+          "EECS301-Tutorial-1-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "EECS301",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS304",
+    "name": "Control-1",
+    "sections": [
+      {
+        "id": "EECS304-lec-1",
+        "legacyIds": [
+          "EECS304-Lecture-1-Sunday-14:00-15:50"
+        ],
+        "courseCode": "EECS304",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS304-lec-2",
+        "legacyIds": [
+          "EECS304-Lecture-2-Sunday-16:00-17:50"
+        ],
+        "courseCode": "EECS304",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS304-tut-1",
+        "legacyIds": [
+          "EECS304-Tutorial-1-Sunday-8:00-10:50"
+        ],
+        "courseCode": "EECS304",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS304-tut-2",
+        "legacyIds": [
+          "EECS304-Tutorial-2-Monday-13:00-15:50"
+        ],
+        "courseCode": "EECS304",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS304-tut-3",
+        "legacyIds": [
+          "EECS304-Tutorial-3-Monday-16:00-18:50"
+        ],
+        "courseCode": "EECS304",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS305",
+    "name": "Electromagnetics-2",
+    "sections": [
+      {
+        "id": "EECS305-lec-1",
+        "legacyIds": [
+          "EECS305-Lecture-1-Wednesday-9:00-10:50"
+        ],
+        "courseCode": "EECS305",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS305-tut-1",
+        "legacyIds": [
+          "EECS305-Tutorial-1-Thursday-16:00-18:50"
+        ],
+        "courseCode": "EECS305",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS306",
+    "name": "Communications-1: Analogue Communications",
+    "sections": [
+      {
+        "id": "EECS306-lec-1",
+        "legacyIds": [
+          "EECS306-Lecture-1-Monday-14:00-15:50"
+        ],
+        "courseCode": "EECS306",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS306-lec-2",
+        "legacyIds": [
+          "EECS306-Lecture-2-Monday-11:00-12:50"
+        ],
+        "courseCode": "EECS306",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS306-tut-1",
+        "legacyIds": [
+          "EECS306-Tutorial-1-Wednesday-8:00-10:50"
+        ],
+        "courseCode": "EECS306",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS306-tut-2",
+        "legacyIds": [
+          "EECS306-Tutorial-2-Wednesday-13:00-15:50"
+        ],
+        "courseCode": "EECS306",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS306-tut-3",
+        "legacyIds": [
+          "EECS306-Tutorial-3-Wednesday-16:00-18:50"
+        ],
+        "courseCode": "EECS306",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS316",
+    "name": "Communications-2",
+    "sections": [
+      {
+        "id": "EECS316-lec-1",
+        "legacyIds": [
+          "EECS316-Lecture-1-Thursday-9:00-10:50"
+        ],
+        "courseCode": "EECS316",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS316-lec-2",
+        "legacyIds": [
+          "EECS316-Lecture-2-Thursday-11:00-12:50"
+        ],
+        "courseCode": "EECS316",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS316-tut-1",
+        "legacyIds": [
+          "EECS316-Tutorial-1-Wednesday-8:00-10:50"
+        ],
+        "courseCode": "EECS316",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS316-tut-2",
+        "legacyIds": [
+          "EECS316-Tutorial-2-Wednesday-16:00-18:50"
+        ],
+        "courseCode": "EECS316",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS404",
+    "name": "Control-2",
+    "sections": [
+      {
+        "id": "EECS404-lec-1",
+        "legacyIds": [
+          "EECS404-Lecture-1-Monday-13:00-15:50"
+        ],
+        "courseCode": "EECS404",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS404-tut-1",
+        "legacyIds": [
+          "EECS404-Tutorial-1-Sunday-13:00-15:50"
+        ],
+        "courseCode": "EECS404",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS405",
+    "name": "Antennas",
+    "sections": [
+      {
+        "id": "EECS405-lec-1",
+        "legacyIds": [
+          "EECS405-Lecture-1-Sunday-9:00-10:50"
+        ],
+        "courseCode": "EECS405",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS405-tut-1",
+        "legacyIds": [
+          "EECS405-Tutorial-1-Thursday-8:00-10:50"
+        ],
+        "courseCode": "EECS405",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Thursday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EECS406",
+    "name": "Wireless communications",
+    "sections": [
+      {
+        "id": "EECS406-lec-1",
+        "legacyIds": [
+          "EECS406-Lecture-1-Monday-11:00-12:50"
+        ],
+        "courseCode": "EECS406",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "EECS406-tut-1",
+        "legacyIds": [
+          "EECS406-Tutorial-1-Sunday-16:00-18:50"
+        ],
+        "courseCode": "EECS406",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "EPES125",
+    "name": "Electrical Power Engineering",
+    "sections": [
+      {
+        "id": "EPES125-lec-1",
+        "legacyIds": [
+          "EPES125-Lecture-1-Tuesday-14:00-15:50"
+        ],
+        "courseCode": "EPES125",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EPES125-lec-2",
+        "legacyIds": [
+          "EPES125-Lecture-2-Tuesday-16:00-17:50"
+        ],
+        "courseCode": "EPES125",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 16.0,
+            "endHour": 17.833333333333332,
+            "startString": "16:00",
+            "endString": "17:50"
+          }
+        ]
+      },
+      {
+        "id": "EPES125-lec-3",
+        "legacyIds": [
+          "EPES125-Lecture-3-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "EPES125",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "EPES125-tut-1",
+        "legacyIds": [
+          "EPES125-Tutorial-1-Sunday-13:00-15:50"
+        ],
+        "courseCode": "EPES125",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 13.0,
+            "endHour": 15.833333333333334,
+            "startString": "13:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "EPES125-tut-2",
+        "legacyIds": [
+          "EPES125-Tutorial-2-Sunday-8:00-10:50"
+        ],
+        "courseCode": "EPES125",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "EPES125-tut-3",
+        "legacyIds": [
+          "EPES125-Tutorial-3-Sunday-16:00-18:50"
+        ],
+        "courseCode": "EPES125",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Sunday",
+            "startHour": 16.0,
+            "endHour": 18.833333333333332,
+            "startString": "16:00",
+            "endString": "18:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
     "code": "GENS110",
     "name": "Fundamentals of Management, Risk and Environment",
     "sections": [
@@ -2721,5 +3967,171 @@
       }
     ],
     "isMTHS": true
+  },
+  {
+    "code": "PHYS102",
+    "name": "Modern Physics",
+    "sections": [
+      {
+        "id": "PHYS102-lec-1",
+        "legacyIds": [
+          "PHYS102-Lecture-1-Wednesday-11:00-12:50"
+        ],
+        "courseCode": "PHYS102",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "PHYS102-lec-2",
+        "legacyIds": [
+          "PHYS102-Lecture-2-Wednesday-9:00-10:50"
+        ],
+        "courseCode": "PHYS102",
+        "type": "Lecture",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 9.0,
+            "endHour": 10.833333333333334,
+            "startString": "09:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "PHYS102-lec-3",
+        "legacyIds": [
+          "PHYS102-Lecture-3-Wednesday-14:00-15:50"
+        ],
+        "courseCode": "PHYS102",
+        "type": "Lecture",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Wednesday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      },
+      {
+        "id": "PHYS102-tut-1",
+        "legacyIds": [
+          "PHYS102-Tutorial-1-Tuesday-8:00-10:50"
+        ],
+        "courseCode": "PHYS102",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 8.0,
+            "endHour": 10.833333333333334,
+            "startString": "08:00",
+            "endString": "10:50"
+          }
+        ]
+      },
+      {
+        "id": "PHYS102-tut-2",
+        "legacyIds": [
+          "PHYS102-Tutorial-2-Tuesday-11:00-12:50",
+          "PHYS102-Tutorial-2-Tuesday-17:00-17:50"
+        ],
+        "courseCode": "PHYS102",
+        "type": "Tutorial",
+        "group": "2",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          },
+          {
+            "day": "Tuesday",
+            "startHour": 17.0,
+            "endHour": 17.833333333333332,
+            "startString": "17:00",
+            "endString": "17:50"
+          }
+        ]
+      },
+      {
+        "id": "PHYS102-tut-3",
+        "legacyIds": [
+          "PHYS102-Tutorial-3-Tuesday-14:00-16:50"
+        ],
+        "courseCode": "PHYS102",
+        "type": "Tutorial",
+        "group": "3",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 14.0,
+            "endHour": 16.833333333333332,
+            "startString": "14:00",
+            "endString": "16:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
+  },
+  {
+    "code": "PHYS211",
+    "name": "Electromagnetic Fields",
+    "sections": [
+      {
+        "id": "PHYS211-lec-1",
+        "legacyIds": [
+          "PHYS211-Lecture-1-Tuesday-11:00-12:50"
+        ],
+        "courseCode": "PHYS211",
+        "type": "Lecture",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Tuesday",
+            "startHour": 11.0,
+            "endHour": 12.833333333333334,
+            "startString": "11:00",
+            "endString": "12:50"
+          }
+        ]
+      },
+      {
+        "id": "PHYS211-tut-1",
+        "legacyIds": [
+          "PHYS211-Tutorial-1-Monday-14:00-15:50"
+        ],
+        "courseCode": "PHYS211",
+        "type": "Tutorial",
+        "group": "1",
+        "sessions": [
+          {
+            "day": "Monday",
+            "startHour": 14.0,
+            "endHour": 15.833333333333334,
+            "startString": "14:00",
+            "endString": "15:50"
+          }
+        ]
+      }
+    ],
+    "isMTHS": false
   }
 ]

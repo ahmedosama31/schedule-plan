@@ -62,6 +62,14 @@ python scripts/build_semester_catalog.py `
   --semester-label "<Semester label>"
 ```
 
+Sheets that only exist as images or hour tables without group numbers can be
+transcribed into a tab-separated file under `data/sources/` (keep the original
+image beside it) and added with `--hour-table <file.tsv>` (repeatable). Columns
+are `Code, Name, DayName, BeginTime, EndTime, SessionType`, then optional
+`Capacity`; lectures and tutorials are numbered in the order listed, and a
+section meeting twice lists `11;17` / `13;18`. Sections with capacity 0 are
+kept and listed under `zeroCapacitySections` in the metadata.
+
 Check `relabelledSections` in the metadata: it lists rows that shared a section
 label and were kept as separate sections.
 

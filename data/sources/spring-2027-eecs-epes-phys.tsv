@@ -1,0 +1,73 @@
+Code	Name	DayName	BeginTime	EndTime	SessionType	Capacity	waiting
+CCES280	Engineering Seminar	Sunday	8	9	Lecture	35	20
+EECS100	Laboratory	Monday	11	13	Lecture	30	5
+EECS100	Laboratory	Monday	9	11	Lecture	0	30
+EECS100	Laboratory	Sunday	8	11	Tutorial	15	5
+EECS100	Laboratory	Thursday	13	16	Tutorial	15	5
+EECS100	Laboratory	Thursday	8	11	Tutorial	15	5
+EECS101	Electronics-1: Basic Electronic Circuits	Tuesday	14	16	Lecture	30	5
+EECS101	Electronics-1: Basic Electronic Circuits	Wednesday	14	16	Lecture	30	5
+EECS101	Electronics-1: Basic Electronic Circuits	Monday	14	16	Lecture	30	5
+EECS101	Electronics-1: Basic Electronic Circuits	Sunday	9	11	Tutorial	30	5
+EECS101	Electronics-1: Basic Electronic Circuits	Sunday	11	13	Tutorial	30	5
+EECS101	Electronics-1: Basic Electronic Circuits	Tuesday	9	11	Tutorial	30	5
+EECS102	Circuits-1	Wednesday	9	11	Lecture	30	5
+EECS102	Circuits-1	Sunday	13	16	Tutorial	30	5
+EECS112	Circuits-2	Sunday	14	16	Lecture	30	5
+EECS112	Circuits-2	Sunday	16	18	Lecture	30	5
+EECS112	Circuits-2	Monday	16	18	Lecture	30	5
+EECS112	Circuits-2	Tuesday	16	18	Lecture	30	5
+EECS112	Circuits-2	Wednesday	8	11	Tutorial	30	5
+EECS112	Circuits-2	Wednesday	13	16	Tutorial	30	5
+EECS112	Circuits-2	Thursday	8	11	Tutorial	30	5
+EECS112	Circuits-2	Thursday	13	16	Tutorial	30	5
+EECS201	Electronics-2: Analog and Digital Electronics	Monday	14	16	Lecture	30	5
+EECS201	Electronics-2: Analog and Digital Electronics	Tuesday	14	16	Lecture	30	5
+EECS201	Electronics-2: Analog and Digital Electronics	Monday	9	11	Tutorial	30	5
+EECS201	Electronics-2: Analog and Digital Electronics	Monday	11	13	Tutorial	30	5
+EECS203	Signal Analysis	Monday	13	16	Lecture	30	5
+EECS203	Signal Analysis	Monday	8	11	Lecture	30	5
+EECS203	Signal Analysis	Sunday	8	11	Lecture	30	5
+EECS203	Signal Analysis	Wednesday	11	13	Tutorial	30	5
+EECS203	Signal Analysis	Wednesday	14	16	Tutorial	30	5
+EECS203	Signal Analysis	Wednesday	16	18	Tutorial	30	5
+EECS205	Electromagnetics-1	Wednesday	8	11	Lecture (2+1*)	30	5
+EECS205	Electromagnetics-1	Sunday	11	13	Tutorial	30	5
+EECS301	Electronics-3	Wednesday	11	13	Lecture	30	5
+EECS301	Electronics-3	Tuesday	11	13	Tutorial	30	5
+EECS304	Control-1	Sunday	14	16	Lecture	30	5
+EECS304	Control-1	Sunday	16	18	Lecture	30	5
+EECS304	Control-1	Sunday	8	11	Tutorial	30	5
+EECS304	Control-1	Monday	13	16	Tutorial	30	5
+EECS304	Control-1	Monday	16	19	Tutorial	30	5
+EECS305	Electromagnetics-2	Thursday	16	19	Tutorial	30	5
+EECS305	Electromagnetics-2	Wednesday	9	11	Lecture	30	5
+EECS306	Communications-1: Analogue Communications	Monday	14	16	Lecture	30	5
+EECS306	Communications-1: Analogue Communications	Monday	11	13	Lecture	30	5
+EECS306	Communications-1: Analogue Communications	Wednesday	8	11	Tutorial	30	5
+EECS306	Communications-1: Analogue Communications	Wednesday	13	16	Tutorial	30	5
+EECS306	Communications-1: Analogue Communications	Wednesday	16	19	Tutorial	30	5
+EECS316	Communications-2	Thursday	9	11	Lecture	30	5
+EECS316	Communications-2	Thursday	11	13	Lecture	30	5
+EECS316	Communications-2	Wednesday	8	11	Tutorial	30	5
+EECS316	Communications-2	Wednesday	16	19	Tutorial	30	5
+EECS404	Control-2	Monday	13	16	Lecture	30	5
+EECS404	Control-2	Sunday	13	16	Tutorial	30	5
+EECS405	Antennas	Sunday	9	11	Lecture	30	5
+EECS405	Antennas	Thursday	8	11	Tutorial	30	5
+EECS406	Wireless communications	Monday	11	1	Lecture	0	30
+EECS406	Wireless communications	Sunday	16	19	Tutorial	0	30
+EPES125	Electrical Power Engineering	Tuesday	14	16	Lecture	30	5
+EPES125	Electrical Power Engineering	Tuesday	16	18	Lecture	30	5
+EPES125	Electrical Power Engineering	Tuesday	11	13	Lecture	0	30
+EPES125	Electrical Power Engineering	Sunday	13	16	Tutorial	30	5
+EPES125	Electrical Power Engineering	Sunday	8	11	Tutorial	0	30
+EPES125	Electrical Power Engineering	Sunday	16	19	Tutorial	30	5
+PHYS102	Modern Physics	Wednesday	11	13	Lecture	30	5
+PHYS102	Modern Physics	Wednesday	9	11	Lecture	30	5
+PHYS102	Modern Physics	Wednesday	14	16	Lecture	30	5
+PHYS102	Modern Physics	Tuesday	8	11	Tutorial	30	5
+PHYS102	Modern Physics	Tuesday	11;17	13;18	Tutorial	30	5
+PHYS102	Modern Physics	Tuesday	14	17	Tutorial	30	5
+PHYS211	Electromagnetic Fields	Tuesday	11	13	Lecture	25	5
+PHYS211	Electromagnetic Fields	Monday	14	16	Tutorial	25	5

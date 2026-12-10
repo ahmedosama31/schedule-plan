@@ -369,6 +369,53 @@ def cmp_timetable_rows(path: Path, names: dict[str, str]) -> tuple[list[dict[str
     return rows, relabelled
 
 
+def hour_tsv_rows(path: Path) -> tuple[list[dict[str, Any]], list[str]]:
+    """Parse a tab-separated hour table transcribed from a department sheet.
+
+    Columns: Code, Name, DayName, BeginTime, EndTime, SessionType, then optional
+    Capacity. Sections have no group number, so each course's lectures and
+    tutorials are numbered in the order listed. A section that meets more than
+    once on its day lists its times separated by ";" (BeginTime "11;17",
+    EndTime "13;18").
+    """
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    header = [cell.strip() for cell in lines[0].split("\t")]
+    required = ["Code", "Name", "DayName", "BeginTime", "EndTime", "SessionType"]
+    if header[:6] != required:
+        raise ValueError(f"{path.name} must start with columns {required}")
+
+    rows: list[dict[str, Any]] = []
+    zero_capacity: list[str] = []
+    counters: Counter[tuple[str, str]] = Counter()
+    for line_number, line in enumerate(lines[1:], 2):
+        if not line.strip():
+            continue
+        record = dict(zip(header, (cell.strip() for cell in line.split("\t"))))
+        code, day = record["Code"], record["DayName"]
+        if not re.fullmatch(r"[A-Z]{4}\d{3}", code) or day not in DAYS:
+            raise ValueError(f"{path.name} line {line_number} has an unexpected code or day")
+        kind = normalize_type(record["SessionType"])
+        counters[(code, kind)] += 1
+        group = str(counters[(code, kind)])
+        begins, ends = record["BeginTime"].split(";"), record["EndTime"].split(";")
+        if len(begins) != len(ends):
+            raise ValueError(f"{path.name} line {line_number} has unmatched times")
+        if record.get("Capacity") == "0":
+            zero_capacity.append(f"{code} {kind} {group} ({day} {begins[0]}-{ends[0]}, line {line_number})")
+        for begin, end in zip(begins, ends):
+            rows.append({
+                "code": code,
+                "name": record["Name"],
+                "group": group,
+                "type": kind,
+                "day": day,
+                "source": "hour-table",
+                "sourceRow": line_number,
+                **block_times(begin, end),
+            })
+    return rows, zero_capacity
+
+
 def meeting_key(row: dict[str, Any], include_type: bool = True) -> tuple[Any, ...]:
     key_parts = [row["code"]]
     if include_type:
@@ -465,6 +512,8 @@ def main() -> None:
     parser.add_argument("--pdf", type=Path)
     parser.add_argument("--workbook", type=Path)
     parser.add_argument("--cmp-timetable", type=Path)
+    parser.add_argument("--hour-table", type=Path, action="append", default=[],
+                        help="tab-separated hour table without group numbers (repeatable)")
     parser.add_argument("--names-from", type=Path, action="append", default=[],
                         help="earlier catalog JSON that supplies full course names (repeatable)")
     parser.add_argument("--output", required=True, type=Path)
@@ -474,11 +523,12 @@ def main() -> None:
     parser.add_argument("--imported-at", default=datetime.now(timezone.utc).isoformat())
     args = parser.parse_args()
 
-    if not (args.portal or args.pdf or args.workbook or args.cmp_timetable):
+    if not (args.portal or args.pdf or args.workbook or args.cmp_timetable or args.hour_table):
         parser.error("supply at least one source file")
 
     parsed: list[tuple[Path, list[dict[str, Any]]]] = []
     relabelled: list[str] = []
+    zero_capacity: list[str] = []
     if args.portal:
         parsed.append((args.portal, portal_rows(args.portal)))
     if args.pdf:
@@ -488,6 +538,10 @@ def main() -> None:
     if args.cmp_timetable:
         timetable, relabelled = cmp_timetable_rows(args.cmp_timetable, known_course_names(args.names_from))
         parsed.append((args.cmp_timetable, timetable))
+    for table_path in args.hour_table:
+        table_rows, table_zero = hour_tsv_rows(table_path)
+        parsed.append((table_path, table_rows))
+        zero_capacity.extend(table_zero)
     for path, rows in parsed:
         if not rows:
             raise ValueError(f"No course rows found in {path.name}")
@@ -515,6 +569,7 @@ def main() -> None:
             "https://eng.cu.edu.eg/wp-content/uploads/credituser/2015/FA25-ADM_AN_009-final-fall-205-v_5.pdf",
         ] if args.workbook else [],
         **({"relabelledSections": relabelled} if relabelled else {}),
+        **({"zeroCapacitySections": zero_capacity} if zero_capacity else {}),
     }
     args.metadata.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
@@ -523,6 +578,7 @@ def main() -> None:
         "sessions": metadata["sessionCount"],
         "mergeStats": metadata["mergeStats"],
         "relabelledSections": relabelled,
+        "zeroCapacitySections": zero_capacity,
     }, indent=2))
 
 
